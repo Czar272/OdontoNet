@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Lock, Pencil } from "lucide-react";
+import { Building2, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
 import Card from "../../components/basic/Card";
 import Input from "../../components/basic/Input";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
-import PageHeader from "../../components/basic/PageHeader";
+import SettingsLayout from "../../components/basic/SettingsLayout";
 import Select from "../../components/basic/Select";
 import { useAuth } from "../../context/AuthContext";
 import { usePermission } from "../../hooks/usePermission";
@@ -200,22 +200,22 @@ const ClinicPage: React.FC = () => {
 
   return (
     <div>
-      <PageHeader title="Clínica" description="Datos generales de tu clínica" />
-
-      <Card className="max-w-3xl">
-        {isError || !clinic ? (
-          <p className="text-gray-500">
-            No se pudieron cargar los datos de la clínica.
-          </p>
-        ) : (
-          // key: reinicia el formulario si los datos cambian desde otra parte.
-          <ClinicForm
-            key={`${clinic.id}-${clinic.name}`}
-            clinic={clinic}
-            canManage={canManage}
-          />
-        )}
-      </Card>
+      <SettingsLayout icon={Building2} title="Clínica" description="Datos generales de tu clínica">
+        <Card className="max-w-3xl">
+          {isError || !clinic ? (
+            <p className="text-ink-muted">
+              No se pudieron cargar los datos de la clínica.
+            </p>
+          ) : (
+            // key: reinicia el formulario si los datos cambian desde otra parte.
+            <ClinicForm
+              key={`${clinic.id}-${clinic.name}`}
+              clinic={clinic}
+              canManage={canManage}
+            />
+          )}
+        </Card>
+      </SettingsLayout>
     </div>
   );
 };

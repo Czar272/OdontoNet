@@ -54,12 +54,12 @@ export default function ResetPasswordPage() {
   if (!token) {
     return (
       <AuthShell title="Restablecer contraseña">
-        <p role="alert" className="text-sm text-red-600 text-center">
+        <p role="alert" className="text-sm text-danger text-center">
           El enlace no es válido o ya expiró. Solicita uno nuevo.
         </p>
         <Link
           to="/forgot-password"
-          className="text-sm text-center text-gray-600 hover:text-gray-900 underline"
+          className="text-center text-sm font-semibold text-primary underline hover:text-primary-hover"
         >
           Solicitar un enlace nuevo
         </Link>
@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
         />
 
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
 
       <Link
         to="/forgot-password"
-        className="text-sm text-center text-gray-600 hover:text-gray-900 underline"
+        className="text-center text-sm font-semibold text-primary underline hover:text-primary-hover"
       >
         Solicitar un enlace nuevo
       </Link>

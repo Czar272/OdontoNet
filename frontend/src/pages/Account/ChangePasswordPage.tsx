@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { KeyRound } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
 import Card from "../../components/basic/Card";
 import Input from "../../components/basic/Input";
-import PageHeader from "../../components/basic/PageHeader";
+import SettingsLayout from "../../components/basic/SettingsLayout";
 import { getApiErrorMessage } from "../../services/apiError";
 import { changePasswordRequest } from "../../services/authService";
 import { setToken } from "../../services/session";
@@ -52,57 +53,58 @@ export default function ChangePasswordPage() {
 
   return (
     <div>
-      <PageHeader
+      <SettingsLayout
+        icon={KeyRound}
         title="Cambiar contraseña"
         description="Al cambiarla se cierran tus sesiones en otros dispositivos."
-      />
+      >
+        <Card className="max-w-lg">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <Input
+              label="Contraseña actual"
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+            />
 
-      <Card className="max-w-md">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            label="Contraseña actual"
-            type="password"
-            autoComplete="current-password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-          />
+            <Input
+              label="Nueva contraseña"
+              type="password"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
 
-          <Input
-            label="Nueva contraseña"
-            type="password"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+            <Input
+              label="Confirmar contraseña"
+              type="password"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              value={confirmation}
+              onChange={(e) => setConfirmation(e.target.value)}
+              required
+            />
 
-          <Input
-            label="Confirmar contraseña"
-            type="password"
-            autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
-            value={confirmation}
-            onChange={(e) => setConfirmation(e.target.value)}
-            required
-          />
-
-          <p className="text-xs text-gray-500">
-            Mínimo {MIN_PASSWORD_LENGTH} caracteres. Evita contraseñas comunes: usa una frase propia.
-          </p>
-
-          {error && (
-            <p role="alert" className="text-sm text-red-600">
-              {error}
+            <p className="text-xs text-ink-muted">
+              Mínimo {MIN_PASSWORD_LENGTH} caracteres. Evita contraseñas comunes: usa una frase propia.
             </p>
-          )}
 
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Guardando..." : "Cambiar contraseña"}
-          </Button>
-        </form>
-      </Card>
+            {error && (
+              <p role="alert" className="text-sm text-danger">
+                {error}
+              </p>
+            )}
+
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Guardando..." : "Cambiar contraseña"}
+            </Button>
+          </form>
+        </Card>
+      </SettingsLayout>
     </div>
   );
 }
