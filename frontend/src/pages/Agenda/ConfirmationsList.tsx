@@ -9,7 +9,9 @@ import Input from "../../components/basic/Input";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
 import Select from "../../components/basic/Select";
 import Table from "../../components/basic/Table";
+import DoctorTag from "../../components/doctors/DoctorTag";
 import { useChangeAppointmentStatus } from "../../components/appointments/useChangeAppointmentStatus";
+import { useDoctorColors } from "../../hooks/useDoctorColors";
 import type { Appointment } from "../../types/appointment";
 import { formatDay, formatTimeRange } from "./appointmentFormData";
 import {
@@ -37,6 +39,8 @@ export default function ConfirmationsList({
     placeholderData: keepPreviousData,
   });
 
+  const doctorColors = useDoctorColors();
+
   const mutation = useChangeAppointmentStatus(() => {
     setCancelling(null);
     setNote("");
@@ -52,7 +56,7 @@ export default function ConfirmationsList({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <p className="text-gray-600">
+        <p className="text-ink-body">
           Citas programadas que aún no se confirman. Llama al paciente y
           registra su respuesta.
         </p>
@@ -72,13 +76,13 @@ export default function ConfirmationsList({
       </div>
 
       <Table>
-        <thead className="bg-gray-100">
+        <thead className="bg-surface-sunken text-[11.5px] uppercase tracking-wider text-ink-muted">
           <tr>
-            <th className="text-left p-4">Hora</th>
-            <th className="text-left p-4">Paciente</th>
-            <th className="text-left p-4">Doctor</th>
-            <th className="text-left p-4">Motivo</th>
-            {canManage && <th className="text-right p-4">Acciones</th>}
+            <th className="px-4 py-2.5 text-left font-semibold">Hora</th>
+            <th className="px-4 py-2.5 text-left font-semibold">Paciente</th>
+            <th className="px-4 py-2.5 text-left font-semibold">Doctor</th>
+            <th className="px-4 py-2.5 text-left font-semibold">Motivo</th>
+            {canManage && <th className="px-4 py-2.5 text-right font-semibold">Acciones</th>}
           </tr>
         </thead>
 
@@ -87,11 +91,11 @@ export default function ConfirmationsList({
         >
           {groups.map((day) => (
             <Fragment key={day.key}>
-              <tr className="border-t bg-gray-50">
+              <tr className="border-t border-accent-200 bg-accent-50">
                 <th
                   colSpan={columns}
                   scope="rowgroup"
-                  className="text-left px-4 py-2 text-sm font-semibold text-gray-700"
+                  className="px-4 py-2 text-left text-[13px] font-bold text-accent-800"
                 >
                   {day.label} ·{" "}
                   {day.items.length === 1
@@ -102,35 +106,50 @@ export default function ConfirmationsList({
               {day.items.map((appointment) => {
                 const name = `${appointment.patient.first_name} ${appointment.patient.last_name}`;
                 return (
-                  <tr key={appointment.id} className="border-t">
-                    <td className="p-4 whitespace-nowrap">
+                  <tr key={appointment.id} className="border-t border-line-subtle">
+                    <td className="whitespace-nowrap p-4 font-semibold tabular-nums text-ink">
                       {formatTimeRange(
                         appointment.starts_at,
                         appointment.ends_at,
                       )}
                     </td>
                     <td className="p-4">
-                      <Link
-                        to={`/patients/${appointment.patient.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {name}
-                      </Link>
-                      {appointment.patient.phone ? (
-                        <a
-                          href={`tel:${appointment.patient.phone}`}
-                          className="flex items-center gap-1 text-sm text-gray-600 hover:underline"
+                      <div className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent-100 text-[11px] font-bold text-accent-800"
                         >
-                          <Phone size={14} aria-hidden="true" />{" "}
-                          {appointment.patient.phone}
-                        </a>
-                      ) : (
-                        <span className="block text-sm text-gray-400">
-                          Sin teléfono
+                          {patientInitials(appointment.patient.first_name, appointment.patient.last_name)}
                         </span>
-                      )}
+                        <div className="flex flex-col items-start gap-1">
+                          <Link
+                            to={`/patients/${appointment.patient.id}`}
+                            className="font-semibold text-ink hover:underline"
+                          >
+                            {name}
+                          </Link>
+                          {appointment.patient.phone ? (
+                            <a
+                              href={`tel:${appointment.patient.phone}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary hover:underline"
+                            >
+                              <Phone size={14} aria-hidden="true" />{" "}
+                              {appointment.patient.phone}
+                            </a>
+                          ) : (
+                            <span className="block text-xs text-ink-muted">
+                              Sin teléfono
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
-                    <td className="p-4">{appointment.doctor.user.name}</td>
+                    <td className="p-4">
+                      <DoctorTag
+                        name={appointment.doctor.user.name}
+                        color={doctorColors.get(appointment.doctor_id)}
+                      />
+                    </td>
                     <td className="p-4">{appointment.reason ?? "—"}</td>
                     {canManage && (
                       <td className="p-4">
@@ -221,4 +240,9 @@ export default function ConfirmationsList({
       />
     </div>
   );
+}
+
+/** Iniciales del paciente para el avatar decorativo. */
+function patientInitials(firstName: string, lastName: string): string {
+  return `${firstName.trim().charAt(0)}${lastName.trim().charAt(0)}`.toUpperCase();
 }

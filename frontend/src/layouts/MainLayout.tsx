@@ -91,7 +91,7 @@ export default function MainLayout() {
               }
             >
               <KeyRound size={17} aria-hidden="true" />
-              <span className="sr-only xl:not-sr-only">Cambiar contraseña</span>
+              <span className="sr-only min-[1400px]:not-sr-only">Cambiar contraseña</span>
             </NavLink>
 
             <button
@@ -101,7 +101,7 @@ export default function MainLayout() {
               className={clsx(accountLink, "text-ink-muted hover:bg-gray-100 hover:text-ink")}
             >
               <LogOut size={17} aria-hidden="true" />
-              <span className="sr-only xl:not-sr-only">Cerrar sesión</span>
+              <span className="sr-only min-[1400px]:not-sr-only">Cerrar sesión</span>
             </button>
           </div>
         </div>
