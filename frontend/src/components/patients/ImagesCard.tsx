@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Lock } from "lucide-react";
+import { ImageIcon, ImagePlus, Lock } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import { getApiErrorMessage } from "../../services/apiError";
 import type { ImageMetadata } from "../../types/patientImage";
@@ -213,7 +214,7 @@ export default function ImagesCard({
   return (
     <Card>
       <div className="flex flex-col gap-6">
-        <h2 className="text-xl font-semibold">Imágenes clínicas</h2>
+        <SectionTitle icon={ImageIcon}>Imágenes clínicas</SectionTitle>
 
         <PhotoConsentSection
           patientId={patientId}

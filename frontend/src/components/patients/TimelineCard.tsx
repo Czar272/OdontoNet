@@ -12,6 +12,7 @@ import {
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import LoadingSpinner from "../basic/LoadingSpinner";
 import { getTimeline } from "../../services/timelineService";
@@ -119,9 +120,7 @@ export default function TimelineCard({ patientId }: { patientId: number }) {
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <ListOrdered size={20} /> Historial cronológico
-        </h2>
+        <SectionTitle icon={ListOrdered}>Historial cronológico</SectionTitle>
         <fieldset className="flex flex-wrap gap-3" aria-label="Mostrar">
           {TIMELINE_TYPES.map(({ type, label }) => (
             <label

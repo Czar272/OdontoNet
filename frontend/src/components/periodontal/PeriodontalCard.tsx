@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import clsx from "clsx";
-import { ArrowLeft, GitCompare, Plus } from "lucide-react";
+import { Activity, ArrowLeft, GitCompare, Plus } from "lucide-react";
 
 import Button from "../basic/Button";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import ConfirmDialog from "../basic/ConfirmDialog";
 import Modal from "../basic/Modal";
@@ -133,8 +134,8 @@ export default function PeriodontalCard({ patientId, canCreate, isArchived }: Pe
     <Card>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Periodontograma</h2>
-          <p className="text-sm text-slate-500">Registro manual por pieza y sitio. Los resúmenes no constituyen diagnóstico.</p>
+          <SectionTitle icon={Activity}>Periodontograma</SectionTitle>
+          <p className="mt-1 text-sm text-ink-muted">Registro manual por pieza y sitio. Los resúmenes no constituyen diagnóstico.</p>
         </div>
         <div className="flex flex-wrap gap-3">
         {comparable.length >= 2 && (

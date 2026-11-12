@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import LoadingSpinner from "../basic/LoadingSpinner";
 import Modal from "../basic/Modal";
@@ -20,6 +21,10 @@ import type { ClinicalVisit } from "../../types/clinicalVisit";
 import VisitForm from "./VisitForm";
 import { timelineKey } from "./timelineEvents";
 import { canModifyVisit } from "./visitFormData";
+
+/** Placa de fecha de cada consulta (decorativa; la fecha completa va en el título). */
+const dayNumber = new Intl.DateTimeFormat("es-GT", { day: "numeric" });
+const monthShort = new Intl.DateTimeFormat("es-GT", { month: "short" });
 
 const dateTime = new Intl.DateTimeFormat("es-GT", {
   dateStyle: "long",
@@ -55,15 +60,15 @@ function VisitBody({
         const value = visit[key as keyof typeof visit];
         return value ? (
           <div key={key}>
-            <dt className="font-medium text-gray-700">{label}</dt>
-            <dd className="text-gray-900 whitespace-pre-line">{value}</dd>
+            <dt className="text-xs font-semibold text-ink-muted">{label}</dt>
+            <dd className="whitespace-pre-line text-ink">{value}</dd>
           </div>
         ) : null;
       })}
       {visit.next_visit_date && (
         <div>
-          <dt className="font-medium text-gray-700">Próxima cita sugerida</dt>
-          <dd className="text-gray-900">{formatDate(visit.next_visit_date)}</dd>
+          <dt className="text-xs font-semibold text-ink-muted">Próxima cita sugerida</dt>
+          <dd className="text-ink">{formatDate(visit.next_visit_date)}</dd>
         </div>
       )}
     </dl>
@@ -168,9 +173,7 @@ export default function ClinicalVisitsCard({
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <Stethoscope size={20} /> Consultas clínicas
-        </h2>
+        <SectionTitle icon={Stethoscope}>Consultas clínicas</SectionTitle>
         {canCreate && writable && (
           <Button onClick={() => setEditing(null)}>
             <span className="flex items-center gap-2">
@@ -192,82 +195,97 @@ export default function ClinicalVisitsCard({
             const voided = Boolean(visit.voided_at);
             const canModify = writable && canModifyVisit(visit, user);
             return (
-              <li
-                key={visit.id}
-                className={clsx(
-                  "rounded-xl border p-4",
-                  voided ? "bg-gray-50 border-gray-200" : "border-gray-200",
-                )}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                  <div className={clsx(voided && "text-gray-500")}>
-                    <p
-                      className={clsx(
-                        "font-semibold",
-                        voided && "line-through",
-                      )}
-                    >
-                      {dateTime.format(new Date(visit.visit_at))} ·{" "}
-                      {visit.reason}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {visit.doctor.name} · registrada por{" "}
-                      {visit.created_by.name}
-                      {visit.revision > 1 &&
-                        ` · editada por ${visit.updated_by.name} el ${dateTime.format(new Date(visit.updated_at))}`}
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2">
-                    {visit.revision > 1 && (
-                      <Button
-                        variant="secondary"
-                        className="px-3 py-2 text-sm"
-                        onClick={() => setShowingRevisions(visit)}
-                      >
-                        <span className="flex items-center gap-1">
-                          <History size={14} /> Cambios
-                        </span>
-                      </Button>
-                    )}
-                    {canModify && (
-                      <>
-                        <Button
-                          variant="secondary"
-                          className="px-3 py-2 text-sm"
-                          onClick={() => setEditing(visit)}
-                        >
-                          <span className="flex items-center gap-1">
-                            <Pencil size={14} /> Editar
-                          </span>
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          className="px-3 py-2 text-sm"
-                          onClick={() => setVoiding(visit)}
-                        >
-                          <span className="flex items-center gap-1">
-                            <Ban size={14} /> Anular
-                          </span>
-                        </Button>
-                      </>
-                    )}
-                  </div>
+              <li key={visit.id} className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-4">
+                <div
+                  aria-hidden="true"
+                  className={clsx(
+                    "self-start rounded-[14px] py-2 text-center",
+                    voided ? "bg-gray-100 text-ink-muted" : "bg-primary-soft text-primary",
+                  )}
+                >
+                  <span className="block text-[22px] font-bold leading-none">
+                    {dayNumber.format(new Date(visit.visit_at))}
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide">
+                    {monthShort.format(new Date(visit.visit_at)).replace(".", "")}
+                  </span>
                 </div>
+                <div
+                  className={clsx(
+                    "min-w-0 rounded-card border p-4",
+                    voided ? "border-line bg-surface-sunken" : "border-line-subtle",
+                  )}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div className={clsx(voided && "text-gray-500")}>
+                      <p
+                        className={clsx(
+                          "font-semibold",
+                          voided && "line-through",
+                        )}
+                      >
+                        {dateTime.format(new Date(visit.visit_at))} ·{" "}
+                        {visit.reason}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {visit.doctor.name} · registrada por{" "}
+                        {visit.created_by.name}
+                        {visit.revision > 1 &&
+                          ` · editada por ${visit.updated_by.name} el ${dateTime.format(new Date(visit.updated_at))}`}
+                      </p>
+                    </div>
 
-                {voided && (
-                  <p
-                    role="note"
-                    className="mb-3 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800"
-                  >
-                    Anulada por {visit.voided_by?.name}{" "}
-                    {`(${dateTime.format(new Date(visit.voided_at as string))}).`}{" "}
-                    Motivo: {visit.void_reason}
-                  </p>
-                )}
+                    <div className="flex gap-2">
+                      {visit.revision > 1 && (
+                        <Button
+                          variant="secondary"
+                          className="px-3 py-2 text-sm"
+                          onClick={() => setShowingRevisions(visit)}
+                        >
+                          <span className="flex items-center gap-1">
+                            <History size={14} /> Cambios
+                          </span>
+                        </Button>
+                      )}
+                      {canModify && (
+                        <>
+                          <Button
+                            variant="secondary"
+                            className="px-3 py-2 text-sm"
+                            onClick={() => setEditing(visit)}
+                          >
+                            <span className="flex items-center gap-1">
+                              <Pencil size={14} /> Editar
+                            </span>
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            className="px-3 py-2 text-sm"
+                            onClick={() => setVoiding(visit)}
+                          >
+                            <span className="flex items-center gap-1">
+                              <Ban size={14} /> Anular
+                            </span>
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
 
-                <div className={clsx(voided && "opacity-60")}>
-                  <VisitBody visit={visit} />
+                  {voided && (
+                    <p
+                      role="note"
+                      className="mb-3 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
+                    >
+                      Anulada por {visit.voided_by?.name}{" "}
+                      {`(${dateTime.format(new Date(visit.voided_at as string))}).`}{" "}
+                      Motivo: {visit.void_reason}
+                    </p>
+                  )}
+
+                  <div className={clsx(voided && "opacity-60")}>
+                    <VisitBody visit={visit} />
+                  </div>
                 </div>
               </li>
             );
