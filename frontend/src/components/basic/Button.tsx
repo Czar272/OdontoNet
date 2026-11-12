@@ -15,16 +15,18 @@ const Button: React.FC<ButtonProps> = ({
     <button
       type={type}
       className={clsx(
-        "px-5 py-3 rounded-xl font-medium transition disabled:opacity-60 disabled:cursor-not-allowed",
-
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control border px-4 py-2 text-sm font-semibold transition",
+        "disabled:cursor-not-allowed disabled:opacity-55",
         {
-          "bg-gray-900 text-white hover:bg-gray-800": variant === "primary",
+          "border-transparent bg-primary text-primary-fg shadow-card hover:bg-primary-hover disabled:hover:bg-primary":
+            variant === "primary",
 
-          "bg-gray-200 hover:bg-gray-300": variant === "secondary",
+          "border-line-strong bg-surface text-primary shadow-card hover:bg-surface-sunken hover:border-gray-400/60 disabled:hover:bg-surface":
+            variant === "secondary",
 
-          "bg-red-600 text-white hover:bg-red-700": variant === "danger",
+          "border-transparent bg-danger-solid text-white shadow-card hover:bg-danger-hover disabled:hover:bg-danger-solid":
+            variant === "danger",
         },
-
         className,
       )}
       {...props}

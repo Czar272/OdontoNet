@@ -128,7 +128,7 @@ function AgendaToday({ items }: { items: DashboardAgendaItem[] }) {
         <ul className="divide-y" aria-label="Citas de hoy">
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-              <span className="w-14 font-semibold tabular-nums">
+              <span className="min-w-[5.5rem] whitespace-nowrap font-semibold tabular-nums">
                 {new Date(item.starts_at).toLocaleTimeString("es-GT", {
                   hour: "2-digit",
                   minute: "2-digit",

@@ -37,7 +37,7 @@ export default function Modal({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-gray-950/45 backdrop-blur-[2px]"
       />
 
       {/* Modal */}
@@ -45,12 +45,12 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        className="relative bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 z-10"
+        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card border border-line-subtle bg-surface p-6 shadow-modal"
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-5 flex items-center justify-between gap-4">
           {title && (
-            <h2 id={titleId} className="text-2xl font-bold">
+            <h2 id={titleId} className="text-xl font-semibold tracking-tight text-ink">
               {title}
             </h2>
           )}
@@ -59,7 +59,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="ml-auto p-2 rounded-lg hover:bg-gray-100 transition"
+            className="-mr-2 ml-auto rounded-control p-2 text-ink-muted transition hover:bg-gray-100 hover:text-ink"
           >
             <X size={20} />
           </button>

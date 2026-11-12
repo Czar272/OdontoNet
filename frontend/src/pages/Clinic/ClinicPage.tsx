@@ -45,7 +45,7 @@ const ClinicForm: React.FC<ClinicFormProps> = ({ clinic, canManage }) => {
       toast.success("Datos de la clínica actualizados");
       setIsEditing(false);
       queryClient.setQueryData(["clinic"], updated);
-      // El nombre de la clínica aparece en el menú lateral (viene de /auth/me).
+      // El nombre de la clínica aparece en la barra superior (viene de /auth/me).
       await refreshUser();
     },
 

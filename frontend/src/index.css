@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    @apply bg-surface-canvas text-ink-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  /* Foco visible en todo control operable con teclado (AA 2.4.7). */
+  :focus-visible {
+    outline: 2px solid theme("colors.primary.DEFAULT");
+    outline-offset: 2px;
+  }
+}
+
 /* Agenda (ODON-257): franja izquierda con el color del doctor. */
 .odn-event.fc-timegrid-event,
 .odn-event.fc-daygrid-event {

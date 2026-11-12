@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 
+import "@fontsource-variable/inter";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -35,19 +36,20 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 
             style: {
               borderRadius: "12px",
-              background: "#111827",
+              background: "#13294b",
               color: "#fff",
+              fontSize: "14px",
             },
 
             success: {
               style: {
-                background: "#16a34a",
+                background: "#047857",
               },
             },
 
             error: {
               style: {
-                background: "#dc2626",
+                background: "#b91c1c",
               },
             },
           }}

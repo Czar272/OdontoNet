@@ -51,7 +51,7 @@ export default function Tabs({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto border-b border-gray-200"
+        className="flex gap-1 overflow-x-auto border-b border-line"
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === active;
@@ -70,10 +70,10 @@ export default function Tabs({
               onClick={() => onChange(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={clsx(
-                "whitespace-nowrap px-4 py-2 -mb-px border-b-2 text-sm font-medium transition",
+                "-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm transition",
                 isActive
-                  ? "border-gray-900 text-gray-900"
-                  : "border-transparent text-gray-500 hover:text-gray-800",
+                  ? "border-primary font-semibold text-primary"
+                  : "border-transparent font-medium text-ink-muted hover:border-line-strong hover:text-ink",
               )}
             >
               {tab.label}

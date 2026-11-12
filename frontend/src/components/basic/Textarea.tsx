@@ -1,6 +1,8 @@
 import { useId } from "react";
 import clsx from "clsx";
 
+import { controlClass, labelClass } from "./fieldClasses";
+
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
 }
@@ -16,9 +18,9 @@ const Textarea: React.FC<TextareaProps> = ({
   const textareaId = id ?? generatedId;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={textareaId} className="font-medium text-sm">
+        <label htmlFor={textareaId} className={labelClass}>
           {label}
         </label>
       )}
@@ -27,8 +29,8 @@ const Textarea: React.FC<TextareaProps> = ({
         id={textareaId}
         rows={rows}
         className={clsx(
-          "border rounded-xl p-3 outline-none focus:ring-2 focus:ring-gray-900 resize-y",
-          "disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200 disabled:cursor-not-allowed",
+          controlClass,
+          "resize-y",
           className,
         )}
         {...props}

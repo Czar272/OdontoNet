@@ -23,13 +23,16 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   no_show: "No asistió",
 };
 
-/** Colores por estado en la agenda y su leyenda. */
+/**
+ * Colores por estado en la agenda y su leyenda. Se usan como fondo de texto
+ * blanco, así que todos llegan a contraste AA (≥ 4.5:1).
+ */
 export const STATUS_COLORS: Record<AppointmentStatus, string> = {
-  scheduled: "#2563eb",
-  confirmed: "#059669",
-  completed: "#6b7280",
-  cancelled: "#dc2626",
-  no_show: "#d97706",
+  scheduled: "#1d4ed8",
+  confirmed: "#047857",
+  completed: "#4b5563",
+  cancelled: "#b91c1c",
+  no_show: "#b45309",
 };
 
 /** Solo estas se reprograman (el backend responde 409 con las demás). */

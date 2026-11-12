@@ -1,6 +1,8 @@
 import { useId } from "react";
 import clsx from "clsx";
 
+import { controlClass, labelClass } from "./fieldClasses";
+
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
 }
@@ -10,9 +12,9 @@ const Input: React.FC<InputProps> = ({ label, id, className, ...props }) => {
   const inputId = id ?? generatedId;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="font-medium text-sm">
+        <label htmlFor={inputId} className={labelClass}>
           {label}
         </label>
       )}
@@ -20,8 +22,7 @@ const Input: React.FC<InputProps> = ({ label, id, className, ...props }) => {
       <input
         id={inputId}
         className={clsx(
-          "border rounded-xl p-3 outline-none focus:ring-2 focus:ring-gray-900",
-          "disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200 disabled:cursor-not-allowed",
+          controlClass,
           className,
         )}
         {...props}
