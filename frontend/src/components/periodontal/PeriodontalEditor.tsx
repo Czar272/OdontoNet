@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
+import { controlClass, labelClass } from "../basic/fieldClasses";
 import Button from "../basic/Button";
 import ConfirmDialog from "../basic/ConfirmDialog";
 import Modal from "../basic/Modal";
@@ -403,8 +404,8 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
             touch();
           }}
         />
-        <div className="flex flex-col gap-2">
-          <label htmlFor="perio-visit" className="text-sm font-medium">Consulta (opcional)</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="perio-visit" className={labelClass}>Consulta (opcional)</label>
           <select
             id="perio-visit"
             disabled={!editable}
@@ -413,7 +414,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
               setVisitId(event.target.value === "" ? null : Number(event.target.value));
               touch();
             }}
-            className="rounded-xl border p-3 disabled:bg-gray-100"
+            className={controlClass}
           >
             <option value="">Sin consulta</option>
             {(editable ? visits : exam.clinical_visit ? [exam.clinical_visit] : []).map((visit) => (
@@ -437,7 +438,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       </div>
 
       {recovery && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-300 bg-sky-50 p-4 text-sky-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-info-border bg-info-soft p-4 text-info">
           <p>
             Hay cambios de esta sesión que no se llegaron a guardar. Mientras no elijas, no se autoguarda (respaldo de las 
             {new Date(recovery.savedAt).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}).
@@ -450,7 +451,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       )}
 
       {conflict && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning-border bg-warning-soft p-4 text-warning">
           <p>Otra persona guardó, finalizó o anuló este periodontograma mientras lo editabas. Tus cambios no se guardaron.</p>
           <Button variant="secondary" onClick={() => reload.mutate()} disabled={reload.isPending}>
             {reload.isPending ? "Cargando..." : "Cargar la versión actual"}
@@ -464,7 +465,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
           {undoChart && (
             <p role="status" className="flex items-center gap-2 text-sm text-slate-600">
               Se llenaron {lastFilled} sitios vacíos con valores predeterminados. Deshacer vale hasta la próxima edición.
-              <button type="button" onClick={undoHealthy} className="font-medium text-teal-700 underline">Deshacer</button>
+              <button type="button" onClick={undoHealthy} className="font-semibold text-primary underline">Deshacer</button>
             </p>
           )}
         </div>
@@ -474,7 +475,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       <PerioLegend />
 
       {noteTooth !== null && (
-        <div role="dialog" aria-label={`Nota de la pieza ${noteTooth}`} className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+        <div role="dialog" aria-label={`Nota de la pieza ${noteTooth}`} className="flex flex-col gap-2 rounded-card border border-warning-border bg-warning-soft p-3">
           <Textarea
             label={`Nota de la pieza ${noteTooth}`}
             autoFocus
@@ -596,7 +597,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
           </div>
           <p role="note" className={clsx(
             "rounded-lg p-2 text-sm",
-            healthy.probingDepth - healthy.gingivalMargin !== 0 ? "bg-amber-50 text-amber-900" : "bg-teal-50 text-teal-900",
+            healthy.probingDepth - healthy.gingivalMargin !== 0 ? "bg-amber-50 text-amber-900" : "bg-accent-50 text-accent-800",
           )}>
             NIC resultante en cada sitio llenado: {healthy.probingDepth - healthy.gingivalMargin} mm (sondaje − margen).
             {healthy.probingDepth - healthy.gingivalMargin > 0 &&

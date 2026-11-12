@@ -26,7 +26,7 @@ export function chartErrors(chart: ToothData[]): string[] {
 
 export function statusLabel(exam: PeriodontalExamListItem): { text: string; className: string } {
   if (exam.voided_at) return { text: "Anulado", className: "bg-red-100 text-red-800" };
-  if (exam.status === "final") return { text: "Finalizado", className: "bg-teal-100 text-teal-800" };
+  if (exam.status === "final") return { text: "Finalizado", className: "bg-accent-100 text-accent-800" };
   return { text: "Borrador", className: "bg-amber-100 text-amber-800" };
 }
 

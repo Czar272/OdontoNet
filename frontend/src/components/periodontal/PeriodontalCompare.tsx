@@ -89,7 +89,7 @@ export default function PeriodontalCompare({ patientId, exams }: PeriodontalComp
         <LoadingSpinner />
       ) : (
         <>
-          <section aria-label="Resumen comparado" className="overflow-x-auto rounded-xl bg-teal-50/60 p-4">
+          <section aria-label="Resumen comparado" className="overflow-x-auto rounded-card border border-accent-200 bg-accent-50 p-4">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-slate-500">
