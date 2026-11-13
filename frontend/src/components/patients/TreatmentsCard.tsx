@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import Input from "../basic/Input";
@@ -202,7 +203,7 @@ function TreatmentForm({
       </fieldset>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -282,7 +283,7 @@ function StatusDialog({
 
       {target === "completed" ? (
         visits.length === 0 ? (
-          <p role="alert" className="text-sm text-amber-800">
+          <p role="alert" className="text-sm text-warning">
             Registra primero la consulta en que se realizó el tratamiento.
           </p>
         ) : (
@@ -477,7 +478,7 @@ export default function TreatmentsCard({
             </p>
           )}
           {treatment.status === "cancelled" && treatment.status_reason && (
-            <p className="text-sm text-red-700">
+            <p className="text-sm text-danger">
               Motivo: {treatment.status_reason}
             </p>
           )}
@@ -544,9 +545,9 @@ export default function TreatmentsCard({
       {isLoading ? (
         <LoadingSpinner />
       ) : !treatments || treatments.length === 0 ? (
-        <p className="text-gray-500 text-sm">
+        <EmptyState icon={ClipboardList}>
           Este paciente aún no tiene tratamientos registrados.
-        </p>
+        </EmptyState>
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-2">
           <section>
@@ -554,7 +555,7 @@ export default function TreatmentsCard({
               Pendientes ({pending.length})
             </h3>
             {pending.length === 0 ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-muted">
                 No hay tratamientos pendientes.
               </p>
             ) : (

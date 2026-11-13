@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
+  Activity,
   CalendarCheck,
   ClipboardList,
   HeartPulse,
   Image as ImageIcon,
-  Activity,
   ListOrdered,
   Stethoscope,
 } from "lucide-react";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import LoadingSpinner from "../basic/LoadingSpinner";
@@ -34,12 +35,13 @@ const ICONS: Record<TimelineEventType, typeof Stethoscope> = {
 };
 
 const ICON_STYLES: Record<TimelineEventType, string> = {
-  visit: "bg-blue-100 text-blue-700",
-  treatment: "bg-amber-100 text-amber-700",
+  // Mismos tonos que los grupos de la auditoría.
+  visit: "bg-accent-100 text-accent-700",
+  treatment: "bg-warning-soft text-warning",
   medical_history: "bg-rose-100 text-rose-700",
-  appointment: "bg-green-100 text-green-700",
+  appointment: "bg-info-soft text-info",
   image: "bg-violet-100 text-violet-700",
-  periodontal: "bg-teal-100 text-teal-700",
+  periodontal: "bg-danger-soft text-danger",
 };
 
 function EventItem({ event }: { event: TimelineEvent }) {
@@ -146,11 +148,11 @@ export default function TimelineCard({ patientId }: { patientId: number }) {
       ) : query.isLoading ? (
         <LoadingSpinner />
       ) : query.isError ? (
-        <p className="text-sm text-red-600">No se pudo cargar el historial.</p>
+        <p className="text-sm text-danger">No se pudo cargar el historial.</p>
       ) : events.length === 0 ? (
-        <p className="text-sm text-gray-500">
+        <EmptyState icon={ListOrdered}>
           Todavía no hay eventos en el historial de este paciente.
-        </p>
+        </EmptyState>
       ) : (
         <>
           <ol

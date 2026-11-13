@@ -185,8 +185,8 @@ export default function ConfirmationsList({
           ))}
 
           {appointments.length === 0 && (
-            <tr className="border-t">
-              <td colSpan={columns} className="p-6 text-center text-gray-500">
+            <tr className="border-t border-line-subtle">
+              <td colSpan={columns} className="p-8 text-center text-ink-muted">
                 {isError
                   ? "No se pudieron cargar las citas."
                   : "No hay citas pendientes de confirmar en este periodo."}

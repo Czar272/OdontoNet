@@ -7,6 +7,7 @@ import clsx from "clsx";
 import Button from "../basic/Button";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
+import EmptyState from "../basic/EmptyState";
 import LoadingSpinner from "../basic/LoadingSpinner";
 import Modal from "../basic/Modal";
 import Textarea from "../basic/Textarea";
@@ -96,7 +97,7 @@ function RevisionsModal({
       ) : (
         <ol className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto">
           {revisions?.map((rev) => (
-            <li key={rev.revision} className="rounded-xl border p-4">
+            <li key={rev.revision} className="rounded-card border border-line-subtle p-4">
               <p className="text-sm font-semibold">
                 Revisión {rev.revision}
                 {rev.revision === 1 ? " (registro)" : ""} ·{" "}
@@ -186,9 +187,9 @@ export default function ClinicalVisitsCard({
       {isLoading ? (
         <LoadingSpinner />
       ) : !visits || visits.length === 0 ? (
-        <p className="text-gray-500 text-sm">
+        <EmptyState icon={Stethoscope}>
           Este paciente aún no tiene consultas registradas.
-        </p>
+        </EmptyState>
       ) : (
         <ol className="flex flex-col gap-4" aria-label="Consultas">
           {visits.map((visit) => {

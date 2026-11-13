@@ -219,7 +219,7 @@ export default function PhotoConsentSection({
       {current === null ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+          className="flex items-start gap-3 rounded-card border p-4 border-warning-border bg-warning-soft text-warning"
         >
           <ShieldQuestion size={20} aria-hidden="true" />
           <p>
@@ -230,7 +230,7 @@ export default function PhotoConsentSection({
       ) : current.granted ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-green-900"
+          className="flex items-start gap-3 rounded-card border p-4 border-success-border bg-success-soft text-success"
         >
           <ShieldCheck size={20} aria-hidden="true" />
           <div className="flex flex-col gap-1">
@@ -247,7 +247,7 @@ export default function PhotoConsentSection({
       ) : (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900"
+          className="flex items-start gap-3 rounded-card border p-4 border-danger-border bg-danger-soft text-danger"
         >
           <ShieldOff size={20} aria-hidden="true" />
           <div className="flex flex-col gap-1">

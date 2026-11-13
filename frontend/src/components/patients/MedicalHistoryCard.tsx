@@ -6,6 +6,7 @@ import { History, HeartPulse, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import Input from "../basic/Input";
@@ -239,7 +240,7 @@ export default function MedicalHistoryCard({
         {viewingOld && !isEditing && (
           <div
             role="status"
-            className="mb-6 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900"
+            className="mb-6 flex items-center gap-3 rounded-card border p-4 border-info-border bg-info-soft text-info"
           >
             <History size={20} aria-hidden="true" />
             <p>
@@ -250,9 +251,9 @@ export default function MedicalHistoryCard({
         )}
 
         {!hasHistory && !isEditing ? (
-          <p className="text-gray-500 text-sm">
+          <EmptyState icon={HeartPulse}>
             Este paciente aún no tiene historia médica registrada.
-          </p>
+          </EmptyState>
         ) : (
           <fieldset
             disabled={!isEditing || mutation.isPending}

@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 
+import { controlClass } from "../basic/fieldClasses";
+
 import LoadingSpinner from "../basic/LoadingSpinner";
 import { getPeriodontalExam } from "../../services/periodontalService";
 import type { ExamSummary, PeriodontalExamListItem } from "../../types/periodontal";
@@ -70,7 +72,7 @@ export default function PeriodontalCompare({ patientId, exams }: PeriodontalComp
   const select = (id: string, value: number, onChange: (id: number) => void, text: string) => (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium">{text}</label>
-      <select id={id} value={value} onChange={(event) => onChange(Number(event.target.value))} className="rounded-xl border p-3">
+      <select id={id} value={value} onChange={(event) => onChange(Number(event.target.value))} className={controlClass}>
         {exams.map((exam) => <option key={exam.id} value={exam.id}>{label(exam)}</option>)}
       </select>
     </div>
@@ -144,7 +146,7 @@ export default function PeriodontalCompare({ patientId, exams }: PeriodontalComp
             {comparison.changes.length === 0 ? (
               <p className="text-slate-500">No hay diferencias de sondaje, margen ni sangrado entre los dos exámenes.</p>
             ) : (
-              <div className="overflow-x-auto rounded-xl border">
+              <div className="overflow-x-auto rounded-card border border-line-subtle">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 text-left text-slate-500">
                     <tr>
@@ -160,7 +162,7 @@ export default function PeriodontalCompare({ patientId, exams }: PeriodontalComp
                   <tbody>
                     {comparison.changes.map((change) => (
                       <tr key={`${change.tooth}-${change.site}`}
-                        className={clsx("border-t", change.significant && "bg-amber-50 font-medium")}>
+                        className={clsx("border-t border-line-subtle", change.significant && "bg-warning-soft font-medium")}>
                         <td className="px-3 py-1.5 tabular-nums">{change.tooth}</td>
                         <td className="px-3 py-1.5">{siteLabel(change.tooth, change.site)}</td>
                         <td className="px-3 py-1.5 tabular-nums">

@@ -116,7 +116,7 @@ export default function DoctorScheduleEditor({
         {empty && " Sin horario registrado se puede agendar a cualquier hora."}
       </p>
 
-      <ul className="flex flex-col divide-y border rounded-xl">
+      <ul className="flex flex-col divide-y divide-line-subtle rounded-card border border-line-subtle">
         {week.map((day, weekday) => (
           <li
             key={WEEKDAY_NAMES[weekday]}
@@ -189,7 +189,7 @@ export default function DoctorScheduleEditor({
       {error && (
         <p
           role="alert"
-          className="text-sm text-red-700 bg-red-50 rounded-xl p-3"
+          className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
         >
           {error}
         </p>

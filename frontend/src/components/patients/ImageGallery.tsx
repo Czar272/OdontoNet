@@ -1,10 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, ChevronLeft, ChevronRight, Eye, History } from "lucide-react";
+import {
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  History,
+  ImageIcon,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
 import LoadingSpinner from "../basic/LoadingSpinner";
 import Modal from "../basic/Modal";
 import Textarea from "../basic/Textarea";
@@ -99,7 +107,7 @@ function Thumbnail({
         aria-label={`Ver fotografía del ${describe(image)}${voided ? " (anulada)" : ""}`}
         className="group flex w-full flex-col gap-1 text-left focus:outline-none"
       >
-        <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-gray-100 ring-offset-2 group-focus:ring-2 group-focus:ring-gray-900">
+        <span className="relative block aspect-square w-full overflow-hidden rounded-card bg-gray-100 shadow-card ring-offset-2 transition group-hover:shadow-raised group-focus:ring-2 group-focus:ring-primary">
           {src && (
             <img
               src={src}
@@ -111,7 +119,7 @@ function Thumbnail({
             />
           )}
           {voided && (
-            <span className="absolute left-2 top-2 rounded-md bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
+            <span className="absolute left-2 top-2 rounded-md bg-danger-solid px-2 py-0.5 text-xs font-semibold text-white">
               Anulada
             </span>
           )}
@@ -177,7 +185,7 @@ function EditPanel({
   return (
     <form
       aria-label="Corregir datos de la fotografía"
-      className="flex flex-col gap-4 rounded-xl border p-4"
+      className="flex flex-col gap-4 rounded-card border border-line-subtle p-4"
       onSubmit={(e) => {
         e.preventDefault();
         mutation.mutate();
@@ -234,7 +242,7 @@ function VoidPanel({
   return (
     <form
       aria-label="Anular fotografía"
-      className="flex flex-col gap-3 rounded-xl border border-red-200 p-4"
+      className="flex flex-col gap-3 rounded-card border border-danger-border p-4"
       onSubmit={(e) => {
         e.preventDefault();
         mutation.mutate();
@@ -399,7 +407,7 @@ function Viewer({
         {image.voided_at && (
           <div
             role="status"
-            className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900"
+            className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
           >
             Anulada por {image.voided_by?.name} el{" "}
             {dateTime.format(new Date(image.voided_at))} · Motivo:{" "}
@@ -407,7 +415,7 @@ function Viewer({
           </div>
         )}
 
-        <div className="flex min-h-64 items-center justify-center rounded-xl bg-gray-900">
+        <div className="flex min-h-64 items-center justify-center rounded-card bg-gray-950">
           {src ? (
             <img
               src={src}
@@ -556,11 +564,11 @@ export default function ImageGallery({
       {isLoading ? (
         <LoadingSpinner />
       ) : shown.length === 0 ? (
-        <p className="text-sm text-gray-500">
+        <EmptyState icon={ImageIcon}>
           {images.length === 0
             ? "Aún no hay fotografías de este paciente."
             : "No hay fotografías vigentes."}
-        </p>
+        </EmptyState>
       ) : (
         <>
           <ul

@@ -101,7 +101,7 @@ export default function ToothChart({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-xl border border-gray-200 p-2">
+      <div className="flex flex-col gap-1 rounded-card border border-line-subtle p-2">
         <p className="text-[10px] uppercase tracking-wide text-gray-400 text-center">
           Superior
         </p>

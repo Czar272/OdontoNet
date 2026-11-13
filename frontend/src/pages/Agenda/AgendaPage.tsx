@@ -112,7 +112,7 @@ function AppointmentDetail({
       "Paciente",
       <Link
         to={`/patients/${appointment.patient.id}`}
-        className="font-medium underline hover:text-gray-700"
+        className="font-semibold text-primary underline hover:text-primary-hover"
       >
         {appointment.patient.first_name} {appointment.patient.last_name}
       </Link>,
@@ -129,17 +129,17 @@ function AppointmentDetail({
   return (
     <div>
       <span
-        className="inline-block mb-4 px-3 py-1 rounded-full text-sm text-white"
+        className="mb-4 inline-block rounded-full px-3 py-1 text-sm font-semibold text-white"
         style={{ backgroundColor: STATUS_COLORS[appointment.status] }}
       >
         {STATUS_LABELS[appointment.status]}
       </span>
 
-      <dl className="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3">
+      <dl className="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3 rounded-card border border-line-subtle bg-surface-sunken p-4 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-gray-500">{label}</dt>
-            <dd>{value}</dd>
+            <dt className="font-medium text-ink-muted">{label}</dt>
+            <dd className="text-ink">{value}</dd>
           </div>
         ))}
       </dl>

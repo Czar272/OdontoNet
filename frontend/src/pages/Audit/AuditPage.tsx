@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { SearchX } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Button from "../../components/basic/Button";
 import Avatar from "../../components/basic/Avatar";
 import Card from "../../components/basic/Card";
+import EmptyState from "../../components/basic/EmptyState";
 import Input from "../../components/basic/Input";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
 import PageHeader from "../../components/basic/PageHeader";
@@ -99,7 +101,7 @@ export default function AuditPage() {
                 No se pudo cargar la auditoría.
               </p>
             ) : (
-              <p className="text-ink-muted">No hay eventos con estos filtros.</p>
+              <EmptyState icon={SearchX}>No hay eventos con estos filtros.</EmptyState>
             )}
           </Card>
         ) : (

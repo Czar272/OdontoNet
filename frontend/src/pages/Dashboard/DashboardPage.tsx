@@ -20,6 +20,7 @@ import {
 
 import Button from "../../components/basic/Button";
 import Card from "../../components/basic/Card";
+import EmptyState from "../../components/basic/EmptyState";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
 import PeriodDoctorFilters from "../../components/dashboard/PeriodDoctorFilters";
 import DoctorTag from "../../components/doctors/DoctorTag";
@@ -185,7 +186,7 @@ function AgendaToday({ items }: { items: DashboardAgendaItem[] }) {
       </div>
 
       {items.length === 0 ? (
-        <p className="py-2 text-ink-muted">No hay citas para hoy.</p>
+        <EmptyState icon={CalendarCheck} className="mt-2">No hay citas para hoy.</EmptyState>
       ) : (
         <ul
           aria-label="Citas de hoy"

@@ -500,7 +500,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {errors.length > 0 && editable && (
-          <p role="alert" className="mr-auto text-sm text-red-700">
+          <p role="alert" className="mr-auto text-sm text-danger">
             {errors.length === 1 ? errors[0] : `${errors.length} valores fuera de rango (marcados en rojo).`}
           </p>
         )}
@@ -545,11 +545,11 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       </div>
 
       {showRevisions && (
-        <section aria-label="Guardados del periodontograma" className="rounded-xl border p-4">
+        <section aria-label="Guardados del periodontograma" className="rounded-card border border-line-subtle p-4">
           <h3 className="mb-2 text-sm font-semibold">Guardados</h3>
           <ol className="flex flex-col gap-1 text-sm text-slate-600">
             {loadingRevisions && <li>Cargando...</li>}
-            {revisionsError && <li className="text-red-700">No se pudieron cargar los guardados.</li>}
+            {revisionsError && <li className="text-danger">No se pudieron cargar los guardados.</li>}
             {revisions.map((revision) => (
               <li key={revision.revision}>
                 Revisión {revision.revision} · {revision.edited_by.name} ·{" "}
@@ -580,14 +580,14 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <label htmlFor="healthy-pd" className="text-sm font-medium">Sondaje (mm)</label>
-              <select id="healthy-pd" value={healthy.probingDepth} className="rounded-xl border p-3"
+              <select id="healthy-pd" value={healthy.probingDepth} className={controlClass}
                 onChange={(event) => setHealthy({ ...healthy, probingDepth: Number(event.target.value) })}>
                 {HEALTHY_PROBING_OPTIONS.map((value) => <option key={value} value={value}>{value}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-2">
               <label htmlFor="healthy-gm" className="text-sm font-medium">Margen gingival (mm)</label>
-              <select id="healthy-gm" value={healthy.gingivalMargin} className="rounded-xl border p-3"
+              <select id="healthy-gm" value={healthy.gingivalMargin} className={controlClass}
                 onChange={(event) => setHealthy({ ...healthy, gingivalMargin: Number(event.target.value) })}>
                 {HEALTHY_MARGIN_OPTIONS.map((value) => (
                   <option key={value} value={value}>{value > 0 ? `+${value}` : value}</option>
@@ -597,7 +597,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
           </div>
           <p role="note" className={clsx(
             "rounded-lg p-2 text-sm",
-            healthy.probingDepth - healthy.gingivalMargin !== 0 ? "bg-amber-50 text-amber-900" : "bg-accent-50 text-accent-800",
+            healthy.probingDepth - healthy.gingivalMargin !== 0 ? "bg-warning-soft text-warning" : "bg-accent-50 text-accent-800",
           )}>
             NIC resultante en cada sitio llenado: {healthy.probingDepth - healthy.gingivalMargin} mm (sondaje − margen).
             {healthy.probingDepth - healthy.gingivalMargin > 0 &&
@@ -623,7 +623,7 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
         message={
           <>
             {(unreviewed.sites > 0 || unreviewed.mobility > 0) && (
-              <p role="alert" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              <p role="alert" className="mb-3 rounded-control border border-warning-border bg-warning-soft p-3 text-sm text-warning">
                 {unreviewedMessage(unreviewed)}
               </p>
             )}

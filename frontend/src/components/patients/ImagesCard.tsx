@@ -130,7 +130,7 @@ function UploadForm({ patientId }: { patientId: number }) {
             los metadatos (ubicación, dispositivo).
           </p>
           {fileError && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger">
               {fileError}
             </p>
           )}

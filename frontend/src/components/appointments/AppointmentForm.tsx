@@ -216,7 +216,7 @@ export default function AppointmentForm({
       {error && (
         <p
           role="alert"
-          className="text-sm text-red-700 bg-red-50 rounded-xl p-3"
+          className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
         >
           {error}
         </p>
@@ -225,7 +225,7 @@ export default function AppointmentForm({
       {outsideWarning && (
         <div
           role="alert"
-          className="flex flex-col gap-3 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3"
+          className="flex flex-col gap-3 rounded-control border p-3 text-sm border-warning-border bg-warning-soft text-warning"
         >
           <p>{outsideWarning}</p>
           <div className="flex justify-end">

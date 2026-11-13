@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Activity, ArrowLeft, GitCompare, Plus } from "lucide-react";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import ConfirmDialog from "../basic/ConfirmDialog";
@@ -160,9 +161,9 @@ export default function PeriodontalCard({ patientId, canCreate, isArchived }: Pe
       </div>
 
       {isLoading ? <LoadingSpinner /> : exams.length === 0 ? (
-        <p className="text-slate-500">Aún no hay periodontogramas de este paciente.</p>
+        <EmptyState icon={Activity}>Aún no hay periodontogramas de este paciente.</EmptyState>
       ) : (
-        <ul aria-label="Periodontogramas del paciente" className="divide-y rounded-xl border">
+        <ul aria-label="Periodontogramas del paciente" className="divide-y divide-line-subtle overflow-hidden rounded-card border border-line-subtle">
           {exams.map((item) => {
             const status = statusLabel(item);
             const { summary } = item;
@@ -213,7 +214,7 @@ export default function PeriodontalCard({ patientId, canCreate, isArchived }: Pe
             )}
           </fieldset>
           {copyFrom !== null && (
-            <fieldset className="flex flex-col gap-2 rounded-xl bg-slate-50 p-3">
+            <fieldset className="flex flex-col gap-2 rounded-card bg-surface-sunken p-3">
               <legend className="text-sm font-medium">Copiar</legend>
               {(Object.keys(COPY_LABELS) as (keyof CopyOptions)[]).map((key) => (
                 <label key={key} className="flex items-center gap-2 text-sm">
