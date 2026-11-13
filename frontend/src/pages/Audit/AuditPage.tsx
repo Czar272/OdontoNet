@@ -4,6 +4,8 @@ import { SearchX } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import Avatar from "../../components/basic/Avatar";
 import Card from "../../components/basic/Card";
 import EmptyState from "../../components/basic/EmptyState";
@@ -86,8 +88,9 @@ export default function AuditPage() {
           )}
 
           {from && to && from > to && (
-            <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">
-              La fecha final no puede ser anterior a la inicial.
+            <p role="alert" className={`flex items-start gap-2 p-2.5 ${alertClass("danger")}`}>
+              <AlertIcon tone="danger" />
+              <span>La fecha final no puede ser anterior a la inicial.</span>
             </p>
           )}
         </div>

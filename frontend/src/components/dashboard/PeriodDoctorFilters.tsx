@@ -1,4 +1,6 @@
 import Input from "../basic/Input";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import Select from "../basic/Select";
 import type { Doctor } from "../../types/doctor";
 import type { PeriodChoice, usePeriodFilter } from "../../hooks/usePeriodFilter";
@@ -94,15 +96,9 @@ export default function PeriodDoctorFilters({
       </div>
 
       {error && (
-        <p
-          role="alert"
-          className={
-            inverse
-              ? "mt-3 rounded-control bg-danger-soft px-3 py-2 text-sm text-danger"
-              : "mt-3 text-sm text-danger"
-          }
-        >
-          {error}
+        <p role="alert" className={`mt-3 flex items-start gap-2.5 p-2.5 ${alertClass("danger")}`}>
+          <AlertIcon tone="danger" />
+          <span>{error}</span>
         </p>
       )}
     </div>

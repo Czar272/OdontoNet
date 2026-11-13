@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import EmptyState from "../basic/EmptyState";
@@ -274,13 +276,13 @@ export default function ClinicalVisitsCard({
                   </div>
 
                   {voided && (
-                    <p
-                      role="note"
-                      className="mb-3 rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
-                    >
-                      Anulada por {visit.voided_by?.name}{" "}
-                      {`(${dateTime.format(new Date(visit.voided_at as string))}).`}{" "}
-                      Motivo: {visit.void_reason}
+                    <p role="note" className={`mb-3 flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+                      <AlertIcon tone="danger" icon={Ban} />
+                      <span>
+                        Anulada por {visit.voided_by?.name}{" "}
+                        {`(${dateTime.format(new Date(visit.voided_at as string))}).`}{" "}
+                        Motivo: {visit.void_reason}
+                      </span>
                     </p>
                   )}
 

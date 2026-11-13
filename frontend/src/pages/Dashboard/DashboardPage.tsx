@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import Card from "../../components/basic/Card";
 import EmptyState from "../../components/basic/EmptyState";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
@@ -93,8 +95,9 @@ export default function DashboardPage() {
 
       <div className="relative -mt-14 px-3 lg:px-5">
         {isError && (
-          <p role="alert" className="mb-6 rounded-card border border-danger-border bg-danger-soft p-4 text-danger">
-            No se pudieron cargar los indicadores.
+          <p role="alert" className={`mb-6 flex items-start gap-2.5 bg-surface p-3.5 shadow-raised ${alertClass("danger")}`}>
+            <AlertIcon tone="danger" />
+            <span>No se pudieron cargar los indicadores.</span>
           </p>
         )}
 

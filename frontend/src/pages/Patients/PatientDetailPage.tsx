@@ -13,6 +13,8 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import Card from "../../components/basic/Card";
 import ConfirmDialog from "../../components/basic/ConfirmDialog";
 import Input from "../../components/basic/Input";
@@ -410,9 +412,9 @@ export default function PatientDetailPage() {
       {patient.archived_at && (
         <div
           role="status"
-          className="mb-4 flex items-center gap-3 rounded-card border border-warning-border bg-warning-soft p-4 text-warning"
+          className={`mb-4 flex items-start gap-2.5 p-3.5 ${alertClass("warning")}`}
         >
-          <Archive size={20} aria-hidden="true" />
+          <AlertIcon tone="warning" icon={Archive} />
           <p>
             Paciente archivado el{" "}
             {dateFormat.format(new Date(patient.archived_at))}. Sus datos e

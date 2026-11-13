@@ -6,6 +6,8 @@ import toast from "react-hot-toast";
 
 import { controlClass, labelClass } from "../basic/fieldClasses";
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import ConfirmDialog from "../basic/ConfirmDialog";
 import Modal from "../basic/Modal";
 import Input from "../basic/Input";
@@ -438,11 +440,14 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       </div>
 
       {recovery && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-info-border bg-info-soft p-4 text-info">
+        <div role="alert" className={`flex flex-wrap items-center justify-between gap-3 p-3.5 ${alertClass("info")}`}>
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          <AlertIcon tone="info" />
           <p>
             Hay cambios de esta sesión que no se llegaron a guardar. Mientras no elijas, no se autoguarda (respaldo de las 
             {new Date(recovery.savedAt).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}).
           </p>
+          </div>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={discardRecovery}>Descartar</Button>
             <Button onClick={() => recover(recovery)}>Recuperar cambios</Button>
@@ -451,8 +456,11 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
       )}
 
       {conflict && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning-border bg-warning-soft p-4 text-warning">
-          <p>Otra persona guardó, finalizó o anuló este periodontograma mientras lo editabas. Tus cambios no se guardaron.</p>
+        <div role="alert" className={`flex flex-wrap items-center justify-between gap-3 p-3.5 ${alertClass("warning")}`}>
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <AlertIcon tone="warning" />
+            <p>Otra persona guardó, finalizó o anuló este periodontograma mientras lo editabas. Tus cambios no se guardaron.</p>
+          </div>
           <Button variant="secondary" onClick={() => reload.mutate()} disabled={reload.isPending}>
             {reload.isPending ? "Cargando..." : "Cargar la versión actual"}
           </Button>
@@ -623,8 +631,9 @@ export default function PeriodontalEditor({ exam, isArchived, onDirtyChange }: P
         message={
           <>
             {(unreviewed.sites > 0 || unreviewed.mobility > 0) && (
-              <p role="alert" className="mb-3 rounded-control border border-warning-border bg-warning-soft p-3 text-sm text-warning">
-                {unreviewedMessage(unreviewed)}
+              <p role="alert" className={`mb-3 flex items-start gap-2.5 p-3 ${alertClass("warning")}`}>
+                <AlertIcon tone="warning" />
+                <span>{unreviewedMessage(unreviewed)}</span>
               </p>
             )}
             <p>

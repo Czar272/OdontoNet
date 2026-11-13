@@ -6,6 +6,8 @@ import { History, HeartPulse, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import EmptyState from "../basic/EmptyState";
 import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
@@ -240,9 +242,9 @@ export default function MedicalHistoryCard({
         {viewingOld && !isEditing && (
           <div
             role="status"
-            className="mb-6 flex items-center gap-3 rounded-card border p-4 border-info-border bg-info-soft text-info"
+            className={`mb-6 flex items-start gap-2.5 p-3.5 ${alertClass("info")}`}
           >
-            <History size={20} aria-hidden="true" />
+            <AlertIcon tone="info" icon={History} />
             <p>
               Estás viendo una versión anterior. La vigente es la versión{" "}
               {current?.version}.

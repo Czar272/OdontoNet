@@ -4,6 +4,8 @@ import { Copy, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import { getApiErrorMessage } from "../../services/apiError";
 import { updateDoctorAvailability } from "../../services/doctorService";
 import {
@@ -187,11 +189,9 @@ export default function DoctorScheduleEditor({
       </ul>
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-control border border-danger-border bg-danger-soft p-3 text-sm text-danger"
-        >
-          {error}
+        <p role="alert" className={`flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+          <AlertIcon tone="danger" />
+          <span>{error}</span>
         </p>
       )}
 

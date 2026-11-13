@@ -5,6 +5,8 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  /** "lg" para contenidos anchos (visor de imágenes). */
+  size?: "md" | "lg";
   children: React.ReactNode;
 }
 
@@ -12,6 +14,7 @@ export default function Modal({
   isOpen,
   onClose,
   title,
+  size = "md",
   children,
 }: ModalProps) {
   const titleId = useId();
@@ -45,7 +48,7 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-card border border-line-subtle bg-surface p-6 shadow-modal"
+        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-card border border-line-subtle bg-surface p-6 shadow-modal ${size === "lg" ? "max-w-4xl" : "max-w-2xl"}`}
       >
         {/* Header */}
         <div className="mb-5 flex items-center justify-between gap-4">

@@ -25,6 +25,8 @@ import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import ConfirmDialog from "../../components/basic/ConfirmDialog";
 import Modal from "../../components/basic/Modal";
 import PageHeader from "../../components/basic/PageHeader";
@@ -514,11 +516,9 @@ export default function AgendaPage() {
 
           <div hidden={tab !== "calendar"}>
             {isError && (
-              <p
-                role="alert"
-                className="mb-4 rounded-card border border-danger-border bg-danger-soft p-3 text-sm text-danger"
-              >
-                No se pudieron cargar las citas.
+              <p role="alert" className={`mb-4 flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+                <AlertIcon tone="danger" />
+                <span>No se pudieron cargar las citas.</span>
               </p>
             )}
 
