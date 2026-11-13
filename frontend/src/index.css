@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    @apply bg-surface-canvas text-ink-body antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+
+  /* Foco visible en todo control operable con teclado (AA 2.4.7). */
+  :focus-visible {
+    outline: 2px solid theme("colors.primary.DEFAULT");
+    outline-offset: 2px;
+  }
+}
+
 /* Agenda (ODON-257): franja izquierda con el color del doctor. */
 .odn-event.fc-timegrid-event,
 .odn-event.fc-daygrid-event {
@@ -30,4 +50,92 @@
   .odn-doc-initials {
     display: inline-block;
   }
+}
+
+/* Calendario de la agenda con el sistema de diseño (etapa 3). */
+.odn-calendar .fc {
+  --fc-border-color: #eceff3;
+  --fc-today-bg-color: #f2f8f6;
+  --fc-now-indicator-color: #dc2626;
+  --fc-page-bg-color: #ffffff;
+  --fc-neutral-bg-color: #fafbfc;
+  --fc-button-text-color: #13294b;
+  --fc-button-bg-color: #ffffff;
+  --fc-button-border-color: #cfd6e0;
+  --fc-button-hover-bg-color: #fafbfc;
+  --fc-button-hover-border-color: #a3acba;
+  --fc-button-active-bg-color: #13294b;
+  --fc-button-active-border-color: #13294b;
+  font-size: 13px;
+}
+
+.odn-calendar .fc .fc-toolbar.fc-header-toolbar {
+  margin-bottom: 1rem;
+}
+
+.odn-calendar .fc .fc-toolbar-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #101828;
+}
+
+.odn-calendar .fc .fc-button {
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0.45em 0.85em;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  text-transform: none;
+}
+
+.odn-calendar .fc .fc-button-group > .fc-button:not(:first-child) {
+  margin-left: -1px;
+}
+
+.odn-calendar .fc .fc-button-primary:not(:disabled).fc-button-active,
+.odn-calendar .fc .fc-button-primary:not(:disabled):active {
+  color: #ffffff;
+}
+
+.odn-calendar .fc .fc-button:focus,
+.odn-calendar .fc .fc-button-primary:focus,
+.odn-calendar .fc .fc-button-primary:not(:disabled).fc-button-active:focus {
+  box-shadow: 0 0 0 4px rgba(19, 41, 75, 0.22);
+}
+
+.odn-calendar .fc .fc-col-header-cell {
+  background: #ffffff;
+}
+
+.odn-calendar .fc .fc-col-header-cell-cushion {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 2px 10px;
+  font-weight: 600;
+  color: #344054;
+  text-decoration: none;
+}
+
+.odn-calendar .fc .fc-day-today .fc-col-header-cell-cushion {
+  border-radius: 999px;
+  background: #13294b;
+  color: #ffffff;
+}
+
+.odn-calendar .fc .fc-timegrid-slot-label-cushion,
+.odn-calendar .fc .fc-daygrid-day-number {
+  font-size: 11px;
+  color: #5b6475;
+  text-decoration: none;
+}
+
+/* Fuera del horario de los doctores: rayado suave en lugar de gris liso. */
+.odn-calendar .fc .fc-non-business {
+  background: repeating-linear-gradient(135deg, #f4f5f8 0 6px, #eceff3 6px 7px);
+}
+
+.odn-calendar .odn-event {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
 }

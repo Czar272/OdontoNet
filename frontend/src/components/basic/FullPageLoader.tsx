@@ -6,7 +6,7 @@ const FullPageLoader = () => {
     <div
       role="status"
       aria-label="Cargando sesión"
-      className="min-h-screen flex items-center justify-center bg-gray-100"
+      className="min-h-screen flex items-center justify-center bg-surface-canvas"
     >
       <LoadingSpinner />
     </div>

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+import { controlClass } from "../basic/fieldClasses";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { getPatients } from "../../services/patientService";
 
@@ -31,7 +32,7 @@ export default function PatientPicker({ value, onChange, disabled }: PatientPick
     return (
       <div className="flex flex-col gap-2">
         <span className="font-medium text-sm">Paciente *</span>
-        <div className="flex items-center justify-between border rounded-xl p-3 bg-gray-50">
+        <div className="flex items-center justify-between rounded-control border border-line bg-surface-sunken p-3">
           <span className="font-medium">{value.name}</span>
           {!disabled && (
             <button
@@ -62,13 +63,13 @@ export default function PatientPicker({ value, onChange, disabled }: PatientPick
         maxLength={100}
         disabled={disabled}
         autoComplete="off"
-        className="border rounded-xl p-3 outline-none focus:ring-2 focus:ring-gray-900"
+        className={controlClass}
       />
 
       {term && (
         <ul
           aria-label="Resultados de pacientes"
-          className="border rounded-xl divide-y max-h-56 overflow-y-auto"
+          className="max-h-56 divide-y divide-line-subtle overflow-y-auto rounded-control border border-line shadow-card"
         >
           {results.map((patient) => (
             <li key={patient.id}>

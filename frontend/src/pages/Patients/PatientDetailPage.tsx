@@ -13,6 +13,8 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import Card from "../../components/basic/Card";
 import ConfirmDialog from "../../components/basic/ConfirmDialog";
 import Input from "../../components/basic/Input";
@@ -54,7 +56,7 @@ function NotFound() {
       </p>
       <Link
         to="/patients"
-        className="px-5 py-3 rounded-xl font-medium bg-gray-900 text-white hover:bg-gray-800 transition"
+        className="inline-flex items-center rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-fg shadow-card transition hover:bg-primary-hover"
       >
         Volver a pacientes
       </Link>
@@ -393,36 +395,26 @@ export default function PatientDetailPage() {
 
   const isArchived = Boolean(patient.archived_at);
 
+  const fullName = `${patient.first_name} ${patient.last_name}`;
+  const initials = [patient.first_name, patient.last_name]
+    .map((part) => part.trim()[0]?.toUpperCase() ?? "")
+    .join("");
+
   return (
     <div>
       <Link
         to="/patients"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-2 pr-3 text-sm text-ink-body shadow-card transition hover:border-line-strong hover:text-ink"
       >
-        <ArrowLeft size={16} /> Pacientes
+        <ArrowLeft size={16} aria-hidden="true" /> Pacientes
       </Link>
-
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-bold">
-            {patient.first_name} {patient.last_name}
-          </h1>
-          <p className="text-gray-500 mt-2">
-            {patient.doctor
-              ? `Doctor asignado: ${patient.doctor.user.name}`
-              : "Sin doctor asignado"}
-          </p>
-        </div>
-
-        {canArchive && <ArchiveControls patient={patient} />}
-      </div>
 
       {patient.archived_at && (
         <div
           role="status"
-          className="mb-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+          className={`mb-4 flex items-start gap-2.5 p-3.5 ${alertClass("warning")}`}
         >
-          <Archive size={20} aria-hidden="true" />
+          <AlertIcon tone="warning" icon={Archive} />
           <p>
             Paciente archivado el{" "}
             {dateFormat.format(new Date(patient.archived_at))}. Sus datos e
@@ -436,6 +428,32 @@ export default function PatientDetailPage() {
         active={activeTab}
         onChange={selectTab}
         label="Secciones del expediente"
+        orientation="vertical"
+        aside={
+          <div className="flex flex-col gap-3 px-1 pt-1">
+            <span
+              aria-hidden="true"
+              className="grid h-12 w-12 place-items-center rounded-full bg-accent-100 text-base font-bold text-accent-800"
+            >
+              {initials}
+            </span>
+            <div>
+              <h1 className="break-words text-xl font-bold leading-tight tracking-tight text-ink">
+                {fullName}
+              </h1>
+              <p className="mt-2 inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-ink-body">
+                {patient.doctor
+                  ? `Doctor asignado: ${patient.doctor.user.name}`
+                  : "Sin doctor asignado"}
+              </p>
+            </div>
+            {canArchive && (
+              <div>
+                <ArchiveControls patient={patient} />
+              </div>
+            )}
+          </div>
+        }
       >
         {activeTab === "datos" && (
           <Card>

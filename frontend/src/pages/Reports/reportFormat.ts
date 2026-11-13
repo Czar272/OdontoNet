@@ -22,6 +22,14 @@ export const CHART_STATUSES: { status: AppointmentStatus; color: string }[] = [
 
 export const SINGLE_SERIES_COLOR = "#2a78d6";
 
+/** Tooltip de los gráficos con el estilo de la app. */
+export const TOOLTIP_STYLE = {
+  borderRadius: 10,
+  border: "1px solid #e3e6ec",
+  boxShadow: "0 8px 24px -8px rgba(16, 24, 40, 0.18)",
+  fontSize: 12,
+};
+
 function localDate(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(year, month - 1, day);

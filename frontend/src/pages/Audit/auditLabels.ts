@@ -104,3 +104,22 @@ export const FIELD_LABELS: Record<string, string> = {
 export function fieldsLabel(fields: string[]): string {
   return fields.map((field) => FIELD_LABELS[field] ?? field).join(", ");
 }
+
+/** Grupo visual de una acción (color e ícono en la tabla de auditoría). */
+export type ActionCategory = "patient" | "appointment" | "clinical" | "image" | "periodontal" | "report" | "admin";
+
+const CATEGORY_BY_ENTITY: Record<string, ActionCategory> = {
+  patient: "patient",
+  appointment: "appointment",
+  medical_history: "clinical",
+  clinical_visit: "clinical",
+  treatment: "clinical",
+  photo_consent: "image",
+  image: "image",
+  periodontal_exam: "periodontal",
+  report: "report",
+};
+
+export function actionCategory(action: string): ActionCategory {
+  return CATEGORY_BY_ENTITY[action.split(".")[0]] ?? "admin";
+}

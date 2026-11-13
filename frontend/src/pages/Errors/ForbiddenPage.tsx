@@ -3,19 +3,24 @@ import { Link } from "react-router-dom";
 
 export default function ForbiddenPage() {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-20 gap-4">
-      <ShieldAlert size={48} className="text-gray-400" aria-hidden="true" />
+    <div className="mx-auto flex max-w-lg flex-col items-center justify-center gap-4 py-20 text-center">
+      <span
+        aria-hidden="true"
+        className="grid h-16 w-16 place-items-center rounded-[20px] bg-warning-soft text-warning"
+      >
+        <ShieldAlert size={32} />
+      </span>
 
-      <h1 className="text-3xl font-bold">Acceso denegado</h1>
+      <h1 className="text-3xl font-bold tracking-tight">Acceso denegado</h1>
 
-      <p className="text-gray-500 max-w-md">
+      <p className="max-w-md text-ink-muted">
         Tu rol no tiene permiso para ver esta sección. Si crees que es un error,
         contacta a la administración de tu clínica.
       </p>
 
       <Link
         to="/dashboard"
-        className="px-5 py-3 rounded-xl font-medium bg-gray-900 text-white hover:bg-gray-800 transition"
+        className="inline-flex items-center rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-fg shadow-card transition hover:bg-primary-hover"
       >
         Volver al inicio
       </Link>

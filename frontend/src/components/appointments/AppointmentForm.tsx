@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import Input from "../basic/Input";
 import Select from "../basic/Select";
 import PatientPicker from "./PatientPicker";
@@ -214,20 +216,18 @@ export default function AppointmentForm({
       />
 
       {error && (
-        <p
-          role="alert"
-          className="text-sm text-red-700 bg-red-50 rounded-xl p-3"
-        >
-          {error}
+        <p role="alert" className={`flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+          <AlertIcon tone="danger" />
+          <span>{error}</span>
         </p>
       )}
 
       {outsideWarning && (
-        <div
-          role="alert"
-          className="flex flex-col gap-3 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3"
-        >
-          <p>{outsideWarning}</p>
+        <div role="alert" className={`flex flex-col gap-3 p-3 ${alertClass("warning")}`}>
+          <div className="flex items-start gap-2.5">
+            <AlertIcon tone="warning" />
+            <p>{outsideWarning}</p>
+          </div>
           <div className="flex justify-end">
             <Button
               variant="secondary"

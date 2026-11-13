@@ -5,9 +5,11 @@ import toast from "react-hot-toast";
 import Button from "../../components/basic/Button";
 import Card from "../../components/basic/Card";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
-import PageHeader from "../../components/basic/PageHeader";
 import Select from "../../components/basic/Select";
 import PeriodDoctorFilters from "../../components/dashboard/PeriodDoctorFilters";
+import DoctorTag from "../../components/doctors/DoctorTag";
+import { theadClass } from "../../components/basic/tableClasses";
+import { useDoctorColors } from "../../hooks/useDoctorColors";
 import { useDoctorFilter } from "../../hooks/useDoctorFilter";
 import { usePeriodFilter } from "../../hooks/usePeriodFilter";
 import { usePermission } from "../../hooks/usePermission";
@@ -75,34 +77,46 @@ export default function ReportsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Reportes"
-        description="Tendencias de citas y pacientes de la clínica. Solo datos agregados."
-      />
+      {/* Banda con título y filtros, como en Inicio. */}
+      <section className="relative overflow-hidden rounded-card bg-gradient-to-br from-primary via-primary-hover to-[#1f4a6e] px-6 py-7 text-white shadow-raised lg:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(214,236,228,0.18),rgba(214,236,228,0)_70%)]"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div className="min-w-0">
+            <h1 className="text-[1.75rem] font-bold leading-9 tracking-tight text-white">Reportes</h1>
+            <p className="mt-1 text-[#c9d6ec]">
+              Tendencias de citas y pacientes de la clínica. Solo datos agregados.
+            </p>
+          </div>
 
-      <PeriodDoctorFilters
-        periodFilter={periodFilter}
-        doctors={activeDoctors}
-        ownDoctorId={ownDoctor?.id}
-        doctorId={doctorId}
-        onDoctorChange={setDoctorChoice}
-      >
-        <div className="w-40">
-          <Select
-            label="Agrupar"
-            value={group}
-            onChange={(event) => setGroup(event.target.value as ReportGrouping)}
+          <PeriodDoctorFilters
+            periodFilter={periodFilter}
+            doctors={activeDoctors}
+            ownDoctorId={ownDoctor?.id}
+            doctorId={doctorId}
+            onDoctorChange={setDoctorChoice}
+            tone="inverse"
           >
-            {GROUP_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
+            <div className="w-40">
+              <Select
+                label="Agrupar"
+                value={group}
+                onChange={(event) => setGroup(event.target.value as ReportGrouping)}
+              >
+                {GROUP_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </PeriodDoctorFilters>
         </div>
-      </PeriodDoctorFilters>
+      </section>
 
-      <div className="flex flex-col gap-6">
+      <div className="mt-6 flex flex-col gap-6">
         <Card>
           <SectionHeader title="Citas por periodo y estado" action={exportButton("appointments")} />
           <QueryState isLoading={enabled && appointments.isLoading} isError={appointments.isError} />
@@ -125,10 +139,14 @@ export default function ReportsPage() {
   );
 }
 
+/** «Ver como tabla»: botón suave con el marcador del desplegable. */
+const summaryClass =
+  "inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border border-accent-200 bg-accent-50 px-3 py-1 text-[13px] font-semibold text-primary marker:text-accent-700 hover:bg-accent-100";
+
 function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-lg font-semibold">{title}</h2>
       {action}
     </div>
   );
@@ -138,7 +156,7 @@ function QueryState({ isLoading, isError }: { isLoading: boolean; isError: boole
   if (isLoading) return <LoadingSpinner />;
   if (isError)
     return (
-      <p role="alert" className="text-red-600">
+      <p role="alert" className="text-danger">
         No se pudo cargar el reporte.
       </p>
     );
@@ -149,40 +167,40 @@ function AppointmentsSection({ report }: { report: AppointmentsReport }) {
   const { totals } = report;
   return (
     <>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="mb-4 text-sm text-ink-muted">
         {totals.total} citas · asistencia {formatRate(totals.attendance_rate)} · inasistencia{" "}
         {formatRate(totals.no_show_rate)}
       </p>
       {totals.total === 0 ? (
-        <p className="text-gray-500">No hay citas en el periodo.</p>
+        <p className="text-ink-muted">No hay citas en el periodo.</p>
       ) : (
         <AppointmentsChart report={report} />
       )}
       <details className="mt-4">
-        <summary className="cursor-pointer text-sm font-medium">Ver como tabla</summary>
+        <summary className={summaryClass}>Ver como tabla</summary>
         <div className="overflow-x-auto mt-3">
           <table className="min-w-full text-sm" aria-label="Citas por periodo y estado">
             <thead>
-              <tr className="text-left text-gray-500">
-                <th className="py-2 pr-4 font-medium">Periodo</th>
+              <tr className={`text-left ${theadClass}`}>
+                <th className="px-3 py-2.5 font-semibold">Periodo</th>
                 {CHART_STATUSES.map(({ status }) => (
-                  <th key={status} className="py-2 pr-4 font-medium text-right">
+                  <th key={status} className="px-3 py-2.5 text-right font-semibold">
                     {STATUS_LABELS[status]}
                   </th>
                 ))}
-                <th className="py-2 pr-4 font-medium text-right">Total</th>
+                <th className="px-3 py-2.5 text-right font-semibold">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-line-subtle">
               {report.series.map((row) => (
                 <tr key={row.period_start}>
-                  <td className="py-2 pr-4">{bucketLabel(row, report.group)}</td>
+                  <td className="px-3 py-2">{bucketLabel(row, report.group)}</td>
                   {CHART_STATUSES.map(({ status }) => (
-                    <td key={status} className="py-2 pr-4 text-right tabular-nums">
+                    <td key={status} className="px-3 py-2 text-right tabular-nums">
                       {row[status]}
                     </td>
                   ))}
-                  <td className="py-2 pr-4 text-right tabular-nums font-medium">{row.total}</td>
+                  <td className="px-3 py-2 text-right font-semibold tabular-nums text-ink">{row.total}</td>
                 </tr>
               ))}
             </tbody>
@@ -194,29 +212,42 @@ function AppointmentsSection({ report }: { report: AppointmentsReport }) {
 }
 
 function DoctorsTable({ report }: { report: AppointmentsReport }) {
-  if (report.by_doctor.length === 0) return <p className="text-gray-500">No hay citas en el periodo.</p>;
+  const doctorColors = useDoctorColors();
+  if (report.by_doctor.length === 0) return <p className="text-ink-muted">No hay citas en el periodo.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-sm" aria-label="Citas e inasistencias por doctor">
         <thead>
-          <tr className="text-left text-gray-500">
-            <th className="py-2 pr-4 font-medium">Doctor</th>
-            <th className="py-2 pr-4 font-medium text-right">Citas</th>
-            <th className="py-2 pr-4 font-medium text-right">Atendidas</th>
-            <th className="py-2 pr-4 font-medium text-right">No asistió</th>
-            <th className="py-2 pr-4 font-medium text-right">Inasistencia</th>
-            <th className="py-2 pr-4 font-medium text-right">Canceladas</th>
+          <tr className={`text-left ${theadClass}`}>
+            <th className="px-3 py-2.5 font-semibold">Doctor</th>
+            <th className="px-3 py-2.5 text-right font-semibold">Citas</th>
+            <th className="px-3 py-2.5 text-right font-semibold">Atendidas</th>
+            <th className="px-3 py-2.5 text-right font-semibold">No asistió</th>
+            <th className="px-3 py-2.5 text-right font-semibold">Inasistencia</th>
+            <th className="px-3 py-2.5 text-right font-semibold">Canceladas</th>
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-line-subtle">
           {report.by_doctor.map((row) => (
             <tr key={row.doctor.id}>
-              <td className="py-2 pr-4">{row.doctor.name}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{row.total}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{row.completed}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{row.no_show}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{formatRate(row.no_show_rate)}</td>
-              <td className="py-2 pr-4 text-right tabular-nums">{row.cancelled}</td>
+              <td className="px-3 py-2">
+                <DoctorTag name={row.doctor.name} color={doctorColors.get(row.doctor.id)} />
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">{row.total}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{row.completed}</td>
+              <td className="px-3 py-2 text-right tabular-nums">{row.no_show}</td>
+              <td className="px-3 py-2 text-right tabular-nums">
+                <span className="inline-flex items-center justify-end gap-2">
+                  {formatRate(row.no_show_rate)}
+                  <span aria-hidden="true" className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100">
+                    <span
+                      className="block h-full rounded-full bg-[#b45309]"
+                      style={{ width: `${Math.min(100, row.no_show_rate ?? 0)}%` }}
+                    />
+                  </span>
+                </span>
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">{row.cancelled}</td>
             </tr>
           ))}
         </tbody>
@@ -228,31 +259,31 @@ function DoctorsTable({ report }: { report: AppointmentsReport }) {
 function PatientsSection({ report }: { report: PatientsReport }) {
   return (
     <>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="mb-4 text-sm text-ink-muted">
         {report.total_new} pacientes nuevos en el periodo.
         {report.without_registration_date > 0 &&
           ` ${report.without_registration_date} pacientes registrados antes de que existiera la fecha de alta no se incluyen.`}
       </p>
       {report.total_new === 0 ? (
-        <p className="text-gray-500">No hay pacientes nuevos en el periodo.</p>
+        <p className="text-ink-muted">No hay pacientes nuevos en el periodo.</p>
       ) : (
         <PatientsChart report={report} />
       )}
       <details className="mt-4">
-        <summary className="cursor-pointer text-sm font-medium">Ver como tabla</summary>
+        <summary className={summaryClass}>Ver como tabla</summary>
         <div className="overflow-x-auto mt-3">
           <table className="min-w-full text-sm" aria-label="Pacientes nuevos por periodo">
             <thead>
-              <tr className="text-left text-gray-500">
-                <th className="py-2 pr-4 font-medium">Periodo</th>
-                <th className="py-2 pr-4 font-medium text-right">Pacientes nuevos</th>
+              <tr className={`text-left ${theadClass}`}>
+                <th className="px-3 py-2.5 font-semibold">Periodo</th>
+                <th className="px-3 py-2.5 text-right font-semibold">Pacientes nuevos</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-line-subtle">
               {report.series.map((row) => (
                 <tr key={row.period_start}>
-                  <td className="py-2 pr-4">{bucketLabel(row, report.group)}</td>
-                  <td className="py-2 pr-4 text-right tabular-nums">{row.new_patients}</td>
+                  <td className="px-3 py-2">{bucketLabel(row, report.group)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{row.new_patients}</td>
                 </tr>
               ))}
             </tbody>

@@ -117,28 +117,34 @@ function SiteInput({
         if (isComplete(field, next)) move(1);
       }}
       className={clsx(
-        "h-6 w-full min-w-0 rounded-[4px] border text-center text-[11px] tabular-nums outline-none",
-        "focus:border-teal-600 focus:ring-1 focus:ring-teal-600",
-        error ? "border-red-500 bg-red-50 text-red-700" : "border-slate-200 bg-white",
-        field === "gingival_margin" && value !== null && value < 0 && !error && "text-red-700",
+        "h-6 w-full min-w-0 rounded-[5px] border text-center text-[11px] tabular-nums outline-none transition-colors",
+        "focus:border-primary focus:ring-2 focus:ring-focus",
+        field === "gingival_margin" && value !== null && value < 0 && !error && "font-semibold text-red-700",
         // Predeterminado gana sobre el estilo de «profundo»: un valor no editado nunca parece medido.
-        isDefault && value !== null && !error
-          ? "italic text-slate-400"
-          : field === "probing_depth" && value !== null && value >= 4 && !error && "font-semibold text-blue-700",
-        readOnly && "bg-slate-50",
+        error
+          ? "border-red-500 bg-red-50 text-red-700"
+          : isDefault && value !== null
+            ? "border-dashed border-slate-300 bg-white italic text-slate-400"
+            : field === "probing_depth" && value !== null && value >= 6
+              ? "border-blue-700 bg-blue-700 font-semibold text-white"
+              : field === "probing_depth" && value !== null && value >= 4
+                ? "border-blue-200 bg-blue-50 font-semibold text-blue-800"
+                : readOnly
+                  ? "border-line bg-surface-sunken"
+                  : "border-line-strong bg-white",
       )}
     />
   );
 }
 
 function RowLabel({ children }: { children: string }) {
-  return <div className="flex items-center pr-2 text-[11px] font-medium text-slate-500">{children}</div>;
+  return <div className="flex items-center pr-2 text-[11px] font-medium text-ink-muted">{children}</div>;
 }
 
 const TOGGLE_STYLE: Record<ToggleField, { on: string; label: string }> = {
   bleeding: { on: "bg-red-600 border-red-600", label: "Sangrado" },
-  suppuration: { on: "bg-yellow-500 border-yellow-500", label: "Supuración" },
-  plaque: { on: "bg-sky-500 border-sky-500", label: "Placa" },
+  suppuration: { on: "bg-yellow-600 border-yellow-600", label: "Supuración" },
+  plaque: { on: "bg-sky-600 border-sky-600", label: "Placa" },
 };
 
 /**
@@ -182,6 +188,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
             className={clsx(
               "h-3.5 w-3.5 rounded-full border transition",
               on ? TOGGLE_STYLE[field].on : "border-slate-300 bg-white hover:border-slate-500",
+              "focus-visible:outline-offset-1",
               "disabled:cursor-default",
             )}
           />
@@ -213,7 +220,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
   return (
     <div role="group" aria-label={`Captura ${faceLabel.toLowerCase()} arcada ${arch === "upper" ? "superior" : "inferior"}`}
       className="grid gap-y-1 py-1" style={columns}>
-      <div className="flex items-center text-xs font-semibold uppercase tracking-wide text-teal-700">{faceLabel}</div>
+      <div className="flex items-center text-xs font-bold uppercase tracking-wider text-primary">{faceLabel}</div>
       {teeth.map((tooth) => (
         <button
           key={tooth.tooth}
@@ -224,8 +231,8 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
           title={tooth.missing ? "Pieza ausente. Toca para marcarla presente." : "Toca para marcar la pieza como ausente."}
           onClick={() => actions.toggleMissing(tooth.tooth)}
           className={clsx(
-            "mx-0.5 rounded-md py-0.5 text-xs font-semibold tabular-nums transition",
-            tooth.missing ? "bg-slate-200 text-slate-400 line-through" : "bg-teal-50 text-teal-800 hover:bg-teal-100",
+            "mx-0.5 rounded-md py-0.5 text-xs font-bold tabular-nums transition",
+            tooth.missing ? "bg-slate-200 text-slate-500 line-through" : "bg-accent-100 text-accent-800 hover:bg-accent-200",
             "disabled:cursor-default",
           )}
         >
@@ -246,7 +253,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
                 implant: event.target.checked,
                 ...(event.target.checked ? { furcation: { b: null, mp: null, dp: null, l: null } } : {}),
               })}
-              className="h-3.5 w-3.5 accent-teal-700"
+              className="h-3.5 w-3.5 accent-primary"
             />
           ))}
           <RowLabel>Movilidad</RowLabel>
@@ -259,7 +266,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
                 actions.updateTooth(tooth.tooth, { mobility: event.target.value === "" ? null : Number(event.target.value) })
               }
               className={clsx(
-                "h-6 w-full rounded-[4px] border border-slate-200 bg-white text-center text-[11px]",
+                "h-6 w-full rounded-[5px] border border-line-strong bg-white text-center text-[11px]",
                 tooth.source === "default" && tooth.mobility !== null && "italic text-slate-400",
               )}
             >
@@ -298,7 +305,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
                 furcation: { ...tooth.furcation, [entrance]: event.target.value === "" ? null : Number(event.target.value) },
               })
             }
-            className="h-6 min-w-0 flex-1 rounded-[4px] border border-slate-200 bg-white text-center text-[11px]"
+            className="h-6 min-w-0 flex-1 rounded-[5px] border border-line-strong bg-white text-center text-[11px] disabled:bg-surface-sunken"
           >
             <option value="">–</option>
             {FURCATION_GRADES.map((grade) => <option key={grade} value={grade}>{["I", "II", "III"][grade - 1]}</option>)}
@@ -306,9 +313,11 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
         )),
       )}
 
+      <div aria-hidden="true" className="col-span-full my-0.5 border-t border-dashed border-line" />
       {toggleRow("bleeding")}
       {toggleRow("suppuration")}
       {toggleRow("plaque")}
+      <div aria-hidden="true" className="col-span-full my-0.5 border-t border-dashed border-line" />
       {numericRow("gingival_margin", "Margen gingival")}
       {numericRow("probing_depth", "Sondaje")}
 
@@ -317,7 +326,7 @@ export default function PerioGrid({ arch, face, teeth, readOnly, actions, inputs
         const level = attachmentLevel(tooth.sites[site]);
         return (
           <span aria-label={`NIC ${tooth.tooth} ${siteLabel(tooth.tooth, site)}`}
-            className="text-[11px] tabular-nums text-slate-500">
+            className={clsx("text-[11px] tabular-nums", level !== null && level > 0 ? "font-semibold text-warning" : "text-ink-muted")}>
             {level ?? ""}
           </span>
         );

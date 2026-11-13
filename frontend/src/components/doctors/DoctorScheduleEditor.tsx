@@ -4,6 +4,8 @@ import { Copy, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import { getApiErrorMessage } from "../../services/apiError";
 import { updateDoctorAvailability } from "../../services/doctorService";
 import {
@@ -116,7 +118,7 @@ export default function DoctorScheduleEditor({
         {empty && " Sin horario registrado se puede agendar a cualquier hora."}
       </p>
 
-      <ul className="flex flex-col divide-y border rounded-xl">
+      <ul className="flex flex-col divide-y divide-line-subtle rounded-card border border-line-subtle">
         {week.map((day, weekday) => (
           <li
             key={WEEKDAY_NAMES[weekday]}
@@ -187,11 +189,9 @@ export default function DoctorScheduleEditor({
       </ul>
 
       {error && (
-        <p
-          role="alert"
-          className="text-sm text-red-700 bg-red-50 rounded-xl p-3"
-        >
-          {error}
+        <p role="alert" className={`flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+          <AlertIcon tone="danger" />
+          <span>{error}</span>
         </p>
       )}
 

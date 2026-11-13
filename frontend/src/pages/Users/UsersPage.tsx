@@ -5,12 +5,22 @@ import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
 import ConfirmDialog from "../../components/basic/ConfirmDialog";
-import Input from "../../components/basic/Input";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
 import Modal from "../../components/basic/Modal";
 import PageHeader from "../../components/basic/PageHeader";
 import Select from "../../components/basic/Select";
-import Table from "../../components/basic/Table";
+import Avatar from "../../components/basic/Avatar";
+import SearchInput from "../../components/basic/SearchInput";
+import StatusBadge from "../../components/basic/StatusBadge";
+import TableCard from "../../components/basic/TableCard";
+import {
+  iconButtonClass,
+  rowClass,
+  tdClass,
+  thClass,
+  theadClass,
+} from "../../components/basic/tableClasses";
+import { initialsOf } from "../../utils/initials";
 import UserForm from "../../components/users/UserForm";
 import { useAuth } from "../../context/AuthContext";
 import { getApiErrorMessage } from "../../services/apiError";
@@ -87,40 +97,6 @@ const UsersPage: React.FC = () => {
         action={<Button onClick={() => setModal("new")}>Nuevo usuario</Button>}
       />
 
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1">
-          <Input
-            aria-label="Buscar usuarios"
-            placeholder="Buscar por nombre o correo..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <Select
-          aria-label="Filtrar por rol"
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value as Role | "")}
-        >
-          <option value="">Todos los roles</option>
-
-          {ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_LABELS[role]}
-            </option>
-          ))}
-        </Select>
-
-        <Select
-          aria-label="Filtrar por estado"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-        >
-          <option value="">Todos los estados</option>
-          <option value="active">Activos</option>
-          <option value="inactive">Inactivos</option>
-        </Select>
-      </div>
 
       <Modal
         isOpen={modal !== null}
@@ -155,18 +131,55 @@ const UsersPage: React.FC = () => {
         onCancel={() => setToggling(null)}
       />
 
-      <Table>
-        <thead className="bg-gray-100">
+      <TableCard
+        toolbar={
+          <>
+            <div className="min-w-[16rem] flex-1">
+              <SearchInput
+                aria-label="Buscar usuarios"
+                placeholder="Buscar por nombre o correo..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <Select
+              aria-label="Filtrar por rol"
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as Role | "")}
+            >
+              <option value="">Todos los roles</option>
+
+              {ROLES.map((role) => (
+                <option key={role} value={role}>
+                  {ROLE_LABELS[role]}
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              aria-label="Filtrar por estado"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            >
+              <option value="">Todos los estados</option>
+              <option value="active">Activos</option>
+              <option value="inactive">Inactivos</option>
+            </Select>
+          </>
+        }
+      >
+        <thead className={theadClass}>
           <tr>
-            <th className="text-left p-4">Nombre</th>
+            <th className={thClass}>Nombre</th>
 
-            <th className="text-left p-4">Correo</th>
+            <th className={thClass}>Correo</th>
 
-            <th className="text-left p-4">Rol</th>
+            <th className={thClass}>Rol</th>
 
-            <th className="text-left p-4">Estado</th>
+            <th className={thClass}>Estado</th>
 
-            <th className="p-4">
+            <th className={thClass}>
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
@@ -174,34 +187,37 @@ const UsersPage: React.FC = () => {
 
         <tbody>
           {filteredUsers.map((user) => (
-            <tr key={user.id} className="border-t">
-              <td className="p-4">{user.name}</td>
+            <tr key={user.id} className={rowClass}>
+              <td className={tdClass}>
+                <div className="flex items-center gap-3">
+                  <Avatar initials={initialsOf(user.name)} />
+                  <span className="font-semibold text-ink">{user.name}</span>
+                </div>
+              </td>
 
-              <td className="p-4">{user.email}</td>
+              <td className={tdClass}>{user.email}</td>
 
-              <td className="p-4">{ROLE_LABELS[user.role] ?? user.role}</td>
-
-              <td className="p-4">
-                <span
-                  className={
-                    user.is_active
-                      ? "px-2 py-1 rounded-lg text-xs bg-green-100 text-green-800"
-                      : "px-2 py-1 rounded-lg text-xs bg-gray-200 text-gray-600"
-                  }
-                >
-                  {user.is_active ? "Activo" : "Inactivo"}
+              <td className={tdClass}>
+                <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+                  {ROLE_LABELS[user.role] ?? user.role}
                 </span>
               </td>
 
-              <td className="p-4 text-right whitespace-nowrap">
+              <td className={tdClass}>
+                <StatusBadge active={user.is_active}>
+                  {user.is_active ? "Activo" : "Inactivo"}
+                </StatusBadge>
+              </td>
+
+              <td className={`${tdClass} whitespace-nowrap text-right`}>
                 <button
                   type="button"
                   onClick={() => setModal(user)}
                   aria-label={`Editar ${user.name}`}
                   title="Editar"
-                  className="p-2 rounded-lg hover:bg-gray-100 transition"
+                  className={iconButtonClass}
                 >
-                  <Pencil size={18} />
+                  <Pencil size={16} />
                 </button>
 
                 {user.id !== currentUser?.id && (
@@ -210,13 +226,13 @@ const UsersPage: React.FC = () => {
                     onClick={() => setToggling(user)}
                     aria-label={`${user.is_active ? "Desactivar" : "Activar"} ${user.name}`}
                     title={user.is_active ? "Desactivar" : "Activar"}
-                    className={
+                    className={`ml-1.5 ${iconButtonClass} ${
                       user.is_active
-                        ? "p-2 rounded-lg text-red-600 hover:bg-red-50 transition"
-                        : "p-2 rounded-lg text-green-700 hover:bg-green-50 transition"
-                    }
+                        ? "!text-danger hover:!border-danger-border hover:bg-danger-soft"
+                        : "!text-success hover:!border-success-border hover:bg-success-soft"
+                    }`}
                   >
-                    {user.is_active ? <UserX size={18} /> : <UserCheck size={18} />}
+                    {user.is_active ? <UserX size={16} /> : <UserCheck size={16} />}
                   </button>
                 )}
               </td>
@@ -224,8 +240,8 @@ const UsersPage: React.FC = () => {
           ))}
 
           {filteredUsers.length === 0 && (
-            <tr className="border-t">
-              <td colSpan={5} className="p-6 text-center text-gray-500">
+            <tr className="border-t border-line-subtle">
+              <td colSpan={5} className="p-8 text-center text-ink-muted">
                 {isError
                   ? "No se pudieron cargar los usuarios."
                   : "No hay usuarios que coincidan con la búsqueda."}
@@ -233,7 +249,7 @@ const UsersPage: React.FC = () => {
             </tr>
           )}
         </tbody>
-      </Table>
+      </TableCard>
     </div>
   );
 };

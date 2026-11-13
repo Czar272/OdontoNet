@@ -1,4 +1,6 @@
 import Input from "../basic/Input";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
 import Select from "../basic/Select";
 import type { Doctor } from "../../types/doctor";
 import type { PeriodChoice, usePeriodFilter } from "../../hooks/usePeriodFilter";
@@ -12,6 +14,8 @@ interface PeriodDoctorFiltersProps {
   onDoctorChange: (choice: number | "all") => void;
   /** Controles extra al final de la fila (p. ej. la agrupación). */
   children?: React.ReactNode;
+  /** "inverse": sobre la banda azul marino de Inicio. */
+  tone?: "default" | "inverse";
 }
 
 /** Filtros compartidos del panel de inicio y los reportes. */
@@ -22,11 +26,13 @@ export default function PeriodDoctorFilters({
   doctorId,
   onDoctorChange,
   children,
+  tone = "default",
 }: PeriodDoctorFiltersProps) {
+  const inverse = tone === "inverse";
   const { preset, setPreset, custom, setCustom, period, error } = periodFilter;
 
   return (
-    <div className="mb-6">
+    <div className={inverse ? "[&_label]:text-white/90" : "mb-6"}>
       <div className="flex flex-wrap items-end gap-4">
         <div className="w-48">
           <Select
@@ -84,12 +90,15 @@ export default function PeriodDoctorFilters({
 
         {children}
 
-        <p className="text-sm text-gray-500 pb-3">{formatPeriod(period)}</p>
+        <p className={inverse ? "pb-3 text-sm text-[#c9d6ec]" : "pb-3 text-sm text-ink-muted"}>
+          {formatPeriod(period)}
+        </p>
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 mt-3">
-          {error}
+        <p role="alert" className={`mt-3 flex items-start gap-2.5 p-2.5 ${alertClass("danger")}`}>
+          <AlertIcon tone="danger" />
+          <span>{error}</span>
         </p>
       )}
     </div>

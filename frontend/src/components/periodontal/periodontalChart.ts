@@ -230,24 +230,6 @@ export function valueError(
 
 // --- Geometría del dibujo ------------------------------------------------------
 
-export type ToothKind = "incisor" | "canine" | "premolar" | "molar";
-
-export function toothKind(tooth: number): ToothKind {
-  const piece = tooth % 10;
-  if (piece <= 2) return "incisor";
-  if (piece === 3) return "canine";
-  if (piece <= 5) return "premolar";
-  return "molar";
-}
-
-/** Raíces visibles en la vista vestibular o lingual. */
-export function rootCount(tooth: number): number {
-  const kind = toothKind(tooth);
-  if (kind === "molar") return 2;
-  if (kind === "premolar" && isUpper(tooth) && tooth % 10 === 4) return 2;
-  return 1;
-}
-
 /** Píxeles por milímetro en el dibujo. */
 export const MM = 3;
 export const TOOTH_WIDTH = 48;
@@ -283,78 +265,6 @@ export function marginY(apical: Apical, gingivalMargin: number | null): number {
 /** y del fondo de la bolsa: el sondaje se mide desde el margen hacia apical. */
 export function pocketY(apical: Apical, site: SiteData): number {
   return marginY(apical, site.gingival_margin) + apical * (site.probing_depth ?? 0) * MM;
-}
-
-/**
- * Silueta propia de una pieza (corona y raíces) como path SVG, dibujada en una
- * columna de TOOTH_WIDTH con la UAC en CEJ_Y. Simplificada a propósito: sirve
- * de referencia visual para las líneas de margen y bolsa, no es anatómica.
- */
-export function toothPath(tooth: number, apical: Apical): string {
-  const kind = toothKind(tooth);
-  const w = TOOTH_WIDTH;
-  const s = apical; // hacia la raíz
-  const crown = { incisor: 40, canine: 44, premolar: 36, molar: 32 }[kind];
-  const root = { incisor: 52, canine: 64, premolar: 54, molar: 50 }[kind];
-  const half = { incisor: 15, canine: 15, premolar: 16, molar: 20 }[kind];
-  const cx = w / 2;
-  const left = cx - half;
-  const right = cx + half;
-  const edge = CEJ_Y - s * crown; // borde incisal u oclusal
-  const apex = CEJ_Y + s * root;
-
-  // Corona: más ancha que el cuello, con borde redondeado.
-  const crownPath = [
-    `M ${left + 3} ${CEJ_Y}`,
-    `C ${left - 2} ${CEJ_Y - s * crown * 0.4}, ${left} ${edge}, ${cx} ${edge}`,
-    `C ${right} ${edge}, ${right + 2} ${CEJ_Y - s * crown * 0.4}, ${right - 3} ${CEJ_Y}`,
-  ].join(" ");
-
-  const roots = rootCount(tooth);
-  if (roots === 1) {
-    const rootPath = [
-      `M ${right - 3} ${CEJ_Y}`,
-      `C ${right - 4} ${CEJ_Y + s * root * 0.6}, ${cx + 3} ${apex}, ${cx} ${apex}`,
-      `C ${cx - 3} ${apex}, ${left + 4} ${CEJ_Y + s * root * 0.6}, ${left + 3} ${CEJ_Y}`,
-    ].join(" ");
-    return `${crownPath} ${rootPath.replace(/^M [^C]+/, "")} Z`;
-  }
-  // Dos raíces con la furcación entre ellas.
-  const furcation = CEJ_Y + s * root * 0.3;
-  const mid = cx;
-  return [
-    crownPath,
-    `C ${right - 2} ${CEJ_Y + s * root * 0.5}, ${right - 4} ${apex}, ${right - 8} ${apex}`,
-    `C ${right - 12} ${apex}, ${mid + 3} ${CEJ_Y + s * root * 0.5}, ${mid} ${furcation}`,
-    `C ${mid - 3} ${CEJ_Y + s * root * 0.5}, ${left + 12} ${apex}, ${left + 8} ${apex}`,
-    `C ${left + 4} ${apex}, ${left + 2} ${CEJ_Y + s * root * 0.5}, ${left + 3} ${CEJ_Y}`,
-    "Z",
-  ].join(" ");
-}
-
-/** Solo la corona de la pieza (para dibujar la corona sobre un implante). */
-export function crownPath(tooth: number, apical: Apical): string {
-  const path = toothPath(tooth, apical);
-  // Los dos primeros tramos curvos del path son la corona; se cierra en el cuello.
-  const parts = path.split(" C ");
-  return `${parts[0]} C ${parts[1]} C ${parts[2].split(" C ")[0].replace(/ Z$/, "")} Z`;
-}
-
-/** Implante: tornillo bajo una corona, en lugar de raíces. */
-export function implantPath(apical: Apical): string {
-  const s = apical;
-  const cx = TOOTH_WIDTH / 2;
-  const top = CEJ_Y;
-  const bottom = CEJ_Y + s * 52;
-  const threads: string[] = [];
-  for (let i = 0; i < 6; i += 1) {
-    const y = top + s * (6 + i * 8);
-    threads.push(`M ${cx - 8} ${y} L ${cx + 8} ${y + s * 3}`);
-  }
-  return [
-    `M ${cx - 7} ${top} L ${cx - 5} ${bottom} L ${cx + 5} ${bottom} L ${cx + 7} ${top} Z`,
-    ...threads,
-  ].join(" ");
 }
 
 export const today = () => {

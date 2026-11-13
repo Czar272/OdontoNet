@@ -20,10 +20,13 @@ import interactionPlugin, {
 } from "@fullcalendar/interaction";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import clsx from "clsx";
+import { Check, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import Button from "../../components/basic/Button";
+import AlertIcon from "../../components/basic/AlertIcon";
+import { alertClass } from "../../components/basic/alertClasses";
 import ConfirmDialog from "../../components/basic/ConfirmDialog";
 import Modal from "../../components/basic/Modal";
 import PageHeader from "../../components/basic/PageHeader";
@@ -111,7 +114,7 @@ function AppointmentDetail({
       "Paciente",
       <Link
         to={`/patients/${appointment.patient.id}`}
-        className="font-medium underline hover:text-gray-700"
+        className="font-semibold text-primary underline hover:text-primary-hover"
       >
         {appointment.patient.first_name} {appointment.patient.last_name}
       </Link>,
@@ -128,17 +131,17 @@ function AppointmentDetail({
   return (
     <div>
       <span
-        className="inline-block mb-4 px-3 py-1 rounded-full text-sm text-white"
+        className="mb-4 inline-block rounded-full px-3 py-1 text-sm font-semibold text-white"
         style={{ backgroundColor: STATUS_COLORS[appointment.status] }}
       >
         {STATUS_LABELS[appointment.status]}
       </span>
 
-      <dl className="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3">
+      <dl className="grid grid-cols-[auto,1fr] gap-x-6 gap-y-3 rounded-card border border-line-subtle bg-surface-sunken p-4 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-gray-500">{label}</dt>
-            <dd>{value}</dd>
+            <dt className="font-medium text-ink-muted">{label}</dt>
+            <dd className="text-ink">{value}</dd>
           </div>
         ))}
       </dl>
@@ -347,223 +350,239 @@ export default function AgendaPage() {
       <PageHeader
         title="Agenda"
         description="Citas de la clínica en tu hora local"
-        action={canManage && <Button onClick={openCreate}>Nueva cita</Button>}
       />
 
-      <div
-        role="tablist"
-        aria-label="Vistas de la agenda"
-        className="flex gap-2 mb-6"
-      >
-        {(
-          [
-            ["calendar", "Calendario"],
-            ["to-confirm", "Por confirmar"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-            className={clsx(
-              "flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition",
-              tab === value
-                ? "bg-gray-900 text-white"
-                : "bg-white text-gray-700 hover:bg-gray-100",
-            )}
+      {/* Panel izquierdo con la acción, las vistas y los filtros; el calendario usa el resto. */}
+      <div className="grid items-start gap-6 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+        <div className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface p-4 shadow-card lg:sticky lg:top-20">
+          {canManage && (
+            <Button onClick={openCreate} className="w-full">
+              <Plus size={16} aria-hidden="true" />
+              Nueva cita
+            </Button>
+          )}
+
+          <div
+            role="tablist"
+            aria-label="Vistas de la agenda"
+            className="grid grid-cols-2 gap-1 rounded-control bg-gray-100 p-1"
           >
-            {label}
-            {value === "to-confirm" && (toConfirm?.length ?? 0) > 0 && (
-              <span
-                aria-label={`${toConfirm?.length} por confirmar en 7 días`}
+            {(
+              [
+                ["calendar", "Calendario"],
+                ["to-confirm", "Por confirmar"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                onClick={() => setTab(value)}
                 className={clsx(
-                  "px-2 py-0.5 rounded-full text-xs",
+                  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] transition",
                   tab === value
-                    ? "bg-white text-gray-900"
-                    : "bg-amber-100 text-amber-800",
+                    ? "bg-surface font-semibold text-primary shadow-card"
+                    : "font-medium text-ink-body hover:text-ink",
                 )}
               >
-                {toConfirm?.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {tab === "to-confirm" && <ConfirmationsList canManage={canManage} />}
-
-      <div hidden={tab !== "calendar"}>
-        <div className="flex flex-wrap items-end gap-4 mb-4">
-          <Select
-            aria-label="Filtrar por doctor"
-            value={doctorFilter ?? ""}
-            onChange={(e) =>
-              setDoctorFilter(
-                e.target.value ? Number(e.target.value) : undefined,
-              )
-            }
-          >
-            <option value="">Todos los doctores</option>
-            {doctors?.map((doctor) => (
-              <option key={doctor.id} value={doctor.id}>
-                {doctor.user.name}
-                {doctor.user.is_active ? "" : " (inactivo)"}
-              </option>
-            ))}
-          </Select>
-
-          <div
-            role="group"
-            aria-label="Doctores"
-            className="flex flex-wrap gap-2"
-          >
-            {doctors?.map((doctor) => {
-              const selected = doctorFilter === doctor.id;
-              const color = doctorColor(doctorColors, doctor.id);
-              return (
-                <button
-                  key={doctor.id}
-                  type="button"
-                  aria-pressed={selected}
-                  title={
-                    selected
-                      ? "Ver todos los doctores"
-                      : `Ver solo a ${doctor.user.name}`
-                  }
-                  onClick={() =>
-                    setDoctorFilter(selected ? undefined : doctor.id)
-                  }
-                  className={clsx(
-                    "flex items-center gap-2 px-3 py-2 rounded-full border text-sm transition",
-                    selected
-                      ? "bg-white shadow-sm"
-                      : "bg-white border-gray-200",
-                  )}
-                  style={selected ? { borderColor: color } : undefined}
-                >
+                {label}
+                {value === "to-confirm" && (toConfirm?.length ?? 0) > 0 && (
                   <span
-                    aria-hidden="true"
-                    className="rounded px-1 text-[10px] font-bold text-white"
-                    style={{ backgroundColor: color }}
+                    aria-label={`${toConfirm?.length} por confirmar en 7 días`}
+                    className="rounded-full bg-warning-soft px-1.5 text-[11px] font-bold text-warning"
                   >
-                    {doctorInitials(doctor.user.name)}
+                    {toConfirm?.length}
                   </span>
-                  {doctor.user.name}
-                </button>
-              );
-            })}
+                )}
+              </button>
+            ))}
           </div>
 
-          <div
-            role="group"
-            aria-label="Estados visibles"
-            className="flex flex-wrap gap-2"
-          >
-            {APPOINTMENT_STATUSES.map((status) => {
-              const active = visible.includes(status);
-              return (
-                <button
-                  key={status}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleStatus(status)}
-                  className={clsx(
-                    "flex items-center gap-2 px-3 py-2 rounded-full border text-sm transition",
-                    active
-                      ? "bg-white border-gray-300"
-                      : "bg-gray-100 border-transparent text-gray-400",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-3 h-3 rounded-full"
-                    style={{
-                      backgroundColor: active
-                        ? STATUS_COLORS[status]
-                        : "#d1d5db",
-                    }}
-                  />
-                  {STATUS_LABELS[status]}
-                </button>
-              );
-            })}
-          </div>
+          <div hidden={tab !== "calendar"}>
+            <div className="flex flex-col gap-3 border-t border-line-subtle pt-4">
+              <Select
+                aria-label="Filtrar por doctor"
+                value={doctorFilter ?? ""}
+                onChange={(e) =>
+                  setDoctorFilter(
+                    e.target.value ? Number(e.target.value) : undefined,
+                  )
+                }
+              >
+                <option value="">Todos los doctores</option>
+                {doctors?.map((doctor) => (
+                  <option key={doctor.id} value={doctor.id}>
+                    {doctor.user.name}
+                    {doctor.user.is_active ? "" : " (inactivo)"}
+                  </option>
+                ))}
+              </Select>
 
-          {isFetching && (
-            <span className="text-sm text-gray-500">Actualizando…</span>
-          )}
+              <div
+                role="group"
+                aria-label="Doctores"
+                className="flex flex-col gap-0.5"
+              >
+                {doctors?.map((doctor) => {
+                  const selected = doctorFilter === doctor.id;
+                  const color = doctorColor(doctorColors, doctor.id);
+                  return (
+                    <button
+                      key={doctor.id}
+                      type="button"
+                      aria-pressed={selected}
+                      title={
+                        selected
+                          ? "Ver todos los doctores"
+                          : `Ver solo a ${doctor.user.name}`
+                      }
+                      onClick={() =>
+                        setDoctorFilter(selected ? undefined : doctor.id)
+                      }
+                      className={clsx(
+                        "flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-sm font-medium transition",
+                        selected
+                          ? "bg-accent-50 text-ink"
+                          : "text-ink-body hover:bg-gray-100",
+                      )}
+                      style={selected ? { boxShadow: `inset 3px 0 0 ${color}` } : undefined}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="rounded px-1 text-[10px] font-bold text-white"
+                        style={{ backgroundColor: color }}
+                      >
+                        {doctorInitials(doctor.user.name)}
+                      </span>
+                      {doctor.user.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Estados visibles"
+                className="flex flex-col gap-0.5 border-t border-line-subtle pt-3"
+              >
+                {APPOINTMENT_STATUSES.map((status) => {
+                  const active = visible.includes(status);
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleStatus(status)}
+                      className={clsx(
+                        "flex w-full items-center gap-2.5 rounded-control px-2.5 py-2 text-left text-sm font-medium transition hover:bg-gray-100",
+                        active ? "text-ink-body" : "text-ink-subtle",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{
+                          backgroundColor: active
+                            ? STATUS_COLORS[status]
+                            : "#d1d5db",
+                        }}
+                      />
+                      {STATUS_LABELS[status]}
+                      <span
+                        aria-hidden="true"
+                        className={clsx(
+                          "ml-auto grid h-4 w-4 place-items-center rounded-[5px] border",
+                          active ? "border-transparent text-white" : "border-line-strong bg-surface",
+                        )}
+                        style={active ? { backgroundColor: STATUS_COLORS[status] } : undefined}
+                      >
+                        {active && <Check size={12} strokeWidth={3} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {isFetching && (
+                <span className="px-1 text-sm text-ink-muted">Actualizando…</span>
+              )}
+            </div>
+          </div>
         </div>
 
-        {isError && (
-          <p
-            role="alert"
-            className="mb-4 text-sm text-red-700 bg-red-50 rounded-xl p-3"
-          >
-            No se pudieron cargar las citas.
-          </p>
-        )}
+        <div className="min-w-0">
+          {tab === "to-confirm" && <ConfirmationsList canManage={canManage} />}
 
-        {unscheduledNames.length > 0 && (
-          <p className="mb-4 text-sm text-gray-600 bg-gray-50 border rounded-xl p-3">
-            {unscheduledNames.length === 1
-              ? `${unscheduledNames[0]} no tiene horario registrado`
-              : `Sin horario registrado: ${unscheduledNames.join(", ")}`}
-            : se puede agendar a cualquier hora. El horario se registra en
-            Doctores.
-          </p>
-        )}
-
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <FullCalendar
-            plugins={[timeGridPlugin, dayGridPlugin, interactionPlugin]}
-            locale={esLocale}
-            initialView="timeGridWeek"
-            headerToolbar={{
-              left: "prev,next today",
-              center: "title",
-              right: "dayGridMonth,timeGridWeek,timeGridDay",
-            }}
-            firstDay={1}
-            allDaySlot={false}
-            slotMinTime="07:00:00"
-            slotMaxTime="21:00:00"
-            scrollTime="08:00:00"
-            slotDuration="00:15:00"
-            slotLabelInterval="01:00"
-            nowIndicator
-            // Fuera del horario del doctor (o de todos) queda sombreado.
-            businessHours={businessHours}
-            height="auto"
-            events={events}
-            datesSet={handleDatesSet}
-            selectable={canManage}
-            selectMirror
-            selectAllow={(info) => info.allDay || info.start >= currentMinute()}
-            select={handleSelect}
-            eventClick={handleEventClick}
-            eventAllow={(info) => info.start >= currentMinute()}
-            eventDrop={handleMove}
-            eventResize={handleMove}
-            // Citas simultáneas una al lado de la otra, sin encimarse.
-            slotEventOverlap={false}
-            eventMinHeight={36}
-            eventContent={(arg) => (
-              <AppointmentEventContent
-                appointment={arg.event.extendedProps.appointment as Appointment}
-                doctorColor={arg.event.extendedProps.doctorColor as string}
-                timeText={arg.timeText}
-                compact={arg.view.type.startsWith("dayGrid")}
-                shortDoctorName={arg.view.type === "timeGridWeek"}
-              />
+          <div hidden={tab !== "calendar"}>
+            {isError && (
+              <p role="alert" className={`mb-4 flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+                <AlertIcon tone="danger" />
+                <span>No se pudieron cargar las citas.</span>
+              </p>
             )}
-            eventTimeFormat={{
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            }}
-          />
+
+            {unscheduledNames.length > 0 && (
+              <p className="mb-4 rounded-card border border-line bg-surface-sunken p-3 text-sm text-ink-body">
+                {unscheduledNames.length === 1
+                  ? `${unscheduledNames[0]} no tiene horario registrado`
+                  : `Sin horario registrado: ${unscheduledNames.join(", ")}`}
+                : se puede agendar a cualquier hora. El horario se registra en
+                Doctores.
+              </p>
+            )}
+
+            <div className="odn-calendar rounded-card border border-line-subtle bg-surface p-4 shadow-card">
+              <FullCalendar
+                plugins={[timeGridPlugin, dayGridPlugin, interactionPlugin]}
+                locale={esLocale}
+                initialView="timeGridWeek"
+                headerToolbar={{
+                  left: "prev,next today",
+                  center: "title",
+                  right: "dayGridMonth,timeGridWeek,timeGridDay",
+                }}
+                firstDay={1}
+                allDaySlot={false}
+                slotMinTime="07:00:00"
+                slotMaxTime="21:00:00"
+                scrollTime="08:00:00"
+                slotDuration="00:15:00"
+                slotLabelInterval="01:00"
+                nowIndicator
+                // Fuera del horario del doctor (o de todos) queda sombreado.
+                businessHours={businessHours}
+                height="auto"
+                events={events}
+                datesSet={handleDatesSet}
+                selectable={canManage}
+                selectMirror
+                selectAllow={(info) => info.allDay || info.start >= currentMinute()}
+                select={handleSelect}
+                eventClick={handleEventClick}
+                eventAllow={(info) => info.start >= currentMinute()}
+                eventDrop={handleMove}
+                eventResize={handleMove}
+                // Citas simultáneas una al lado de la otra, sin encimarse.
+                slotEventOverlap={false}
+                eventMinHeight={36}
+                eventContent={(arg) => (
+                  <AppointmentEventContent
+                    appointment={arg.event.extendedProps.appointment as Appointment}
+                    doctorColor={arg.event.extendedProps.doctorColor as string}
+                    timeText={arg.timeText}
+                    compact={arg.view.type.startsWith("dayGrid")}
+                    shortDoctorName={arg.view.type === "timeGridWeek"}
+                  />
+                )}
+                eventTimeFormat={{
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 

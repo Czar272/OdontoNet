@@ -4,8 +4,8 @@ interface TableProps {
 
 const Table: React.FC<TableProps> = ({ children }) => {
   return (
-    <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-      <table className="w-full">{children}</table>
+    <div className="overflow-hidden rounded-card border border-line-subtle bg-surface shadow-card">
+      <table className="w-full text-sm">{children}</table>
     </div>
   );
 };

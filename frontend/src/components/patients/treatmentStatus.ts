@@ -14,10 +14,10 @@ export const TREATMENT_STATUS_LABELS: Record<TreatmentStatus, string> = {
 
 export const TREATMENT_STATUS_STYLES: Record<TreatmentStatus, string> = {
   proposed: "bg-gray-100 text-gray-700",
-  accepted: "bg-blue-100 text-blue-800",
-  in_progress: "bg-amber-100 text-amber-800",
-  completed: "bg-green-100 text-green-800",
-  cancelled: "bg-red-100 text-red-800",
+  accepted: "bg-info-soft text-info",
+  in_progress: "bg-warning-soft text-warning",
+  completed: "bg-success-soft text-success",
+  cancelled: "bg-danger-soft text-danger",
 };
 
 /** Espejo de TREATMENT_TRANSITIONS en backend/app/models/treatment.py. */

@@ -1,10 +1,20 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, ChevronLeft, ChevronRight, Eye, History } from "lucide-react";
+import {
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  History,
+  ImageIcon,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
+import EmptyState from "../basic/EmptyState";
 import LoadingSpinner from "../basic/LoadingSpinner";
 import Modal from "../basic/Modal";
 import Textarea from "../basic/Textarea";
@@ -99,7 +109,7 @@ function Thumbnail({
         aria-label={`Ver fotografía del ${describe(image)}${voided ? " (anulada)" : ""}`}
         className="group flex w-full flex-col gap-1 text-left focus:outline-none"
       >
-        <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-gray-100 ring-offset-2 group-focus:ring-2 group-focus:ring-gray-900">
+        <span className="relative block aspect-square w-full overflow-hidden rounded-card bg-gray-100 shadow-card ring-offset-2 transition group-hover:shadow-raised group-focus:ring-2 group-focus:ring-primary">
           {src && (
             <img
               src={src}
@@ -111,13 +121,16 @@ function Thumbnail({
             />
           )}
           {voided && (
-            <span className="absolute left-2 top-2 rounded-md bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
+            <span className="absolute left-2 top-2 rounded-md bg-danger-solid px-2 py-0.5 text-xs font-semibold text-white">
               Anulada
             </span>
           )}
+          {/* Descripción sobre la imagen, con degradado para que se lea. */}
+          <span className="absolute inset-x-0 bottom-0 flex flex-col bg-gradient-to-t from-gray-950/85 via-gray-950/55 to-transparent px-2.5 pb-2 pt-7 text-left">
+            <span className="text-xs font-semibold leading-snug text-white">{describe(image)}</span>
+            <span className="text-[11px] leading-snug text-white/85">{image.uploaded_by.name}</span>
+          </span>
         </span>
-        <span className="text-xs text-gray-600">{describe(image)}</span>
-        <span className="text-xs text-gray-500">{image.uploaded_by.name}</span>
       </button>
     </li>
   );
@@ -177,7 +190,7 @@ function EditPanel({
   return (
     <form
       aria-label="Corregir datos de la fotografía"
-      className="flex flex-col gap-4 rounded-xl border p-4"
+      className="flex flex-col gap-4 rounded-card border border-line-subtle p-4"
       onSubmit={(e) => {
         e.preventDefault();
         mutation.mutate();
@@ -234,7 +247,7 @@ function VoidPanel({
   return (
     <form
       aria-label="Anular fotografía"
-      className="flex flex-col gap-3 rounded-xl border border-red-200 p-4"
+      className="flex flex-col gap-3 rounded-card border border-danger-border p-4"
       onSubmit={(e) => {
         e.preventDefault();
         mutation.mutate();
@@ -394,73 +407,105 @@ function Viewer({
       isOpen
       onClose={onClose}
       title={`Fotografía ${index + 1} de ${images.length}`}
+      size="lg"
     >
       <div className="flex flex-col gap-4">
         {image.voided_at && (
-          <div
-            role="status"
-            className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900"
-          >
-            Anulada por {image.voided_by?.name} el{" "}
-            {dateTime.format(new Date(image.voided_at))} · Motivo:{" "}
-            {image.void_reason}
+          <div role="status" className={`flex items-start gap-2.5 p-3 ${alertClass("danger")}`}>
+            <AlertIcon tone="danger" icon={Ban} />
+            <span>
+              Anulada por {image.voided_by?.name} el{" "}
+              {dateTime.format(new Date(image.voided_at))} · Motivo:{" "}
+              {image.void_reason}
+            </span>
           </div>
         )}
 
-        <div className="flex min-h-64 items-center justify-center rounded-xl bg-gray-900">
-          {src ? (
-            <img
-              src={src}
-              alt={`Fotografía clínica del ${describe(image)}`}
-              className="max-h-[50vh] w-auto rounded-lg object-contain"
-            />
-          ) : (
-            <LoadingSpinner />
-          )}
-        </div>
-
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          {details.map(([term, value]) => (
-            <div key={term} className="contents">
-              <dt className="text-gray-500">{term}</dt>
-              <dd>{value}</dd>
+        {/* Imagen a la izquierda y datos a la derecha. */}
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-3">
+            <div className="flex min-h-64 items-center justify-center rounded-card bg-gray-950 p-2">
+              {src ? (
+                <img
+                  src={src}
+                  alt={`Fotografía clínica del ${describe(image)}`}
+                  className="max-h-[50vh] w-auto rounded-lg object-contain"
+                />
+              ) : (
+                <LoadingSpinner />
+              )}
             </div>
-          ))}
-        </dl>
 
-        <div className="flex flex-wrap gap-2">
-          {canModify && (
-            <>
-              <Button variant="secondary" onClick={() => toggle("edit")}>
-                Corregir datos
-              </Button>
-              <Button variant="secondary" onClick={() => toggle("void")}>
+            {images.length > 1 && (
+              <div className="flex justify-between gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={index === 0}
+                  onClick={() => go(-1)}
+                >
+                  <span className="flex items-center gap-1">
+                    <ChevronLeft size={16} /> Más reciente
+                  </span>
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={index === images.length - 1}
+                  onClick={() => go(1)}
+                >
+                  <span className="flex items-center gap-1">
+                    Más antigua <ChevronRight size={16} />
+                  </span>
+                </Button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-4">
+            <dl className="flex flex-col text-sm">
+              {details.map(([term, value]) => (
+                <div key={term} className="border-b border-line-subtle py-1.5 first:pt-0">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{term}</dt>
+                  <dd className="mt-0.5 font-medium text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="flex flex-wrap gap-2">
+              {canModify && (
+                <>
+                  <Button variant="secondary" onClick={() => toggle("edit")}>
+                    Corregir datos
+                  </Button>
+                  <Button variant="secondary" onClick={() => toggle("void")}>
+                    <span className="flex items-center gap-1">
+                      <Ban size={16} /> Anular
+                    </span>
+                  </Button>
+                </>
+              )}
+              <Button
+                variant="secondary"
+                aria-expanded={panel === "revisions"}
+                onClick={() => toggle("revisions")}
+              >
                 <span className="flex items-center gap-1">
-                  <Ban size={16} /> Anular
+                  <History size={16} /> Historial de cambios
                 </span>
               </Button>
-            </>
-          )}
-          <Button
-            variant="secondary"
-            aria-expanded={panel === "revisions"}
-            onClick={() => toggle("revisions")}
-          >
-            <span className="flex items-center gap-1">
-              <History size={16} /> Historial de cambios
-            </span>
-          </Button>
-          {isAdmin && (
-            <Button
-              variant="secondary"
-              aria-expanded={panel === "access"}
-              onClick={() => toggle("access")}
-            >
-              <span className="flex items-center gap-1">
-                <Eye size={16} /> Accesos
-              </span>
-            </Button>
-          )}
+              {isAdmin && (
+                <Button
+                  variant="secondary"
+                  aria-expanded={panel === "access"}
+                  onClick={() => toggle("access")}
+                >
+                  <span className="flex items-center gap-1">
+                    <Eye size={16} /> Accesos
+                  </span>
+                </Button>
+              )}
+            </div>
+
+          </div>
         </div>
 
         {panel === "edit" && (
@@ -471,29 +516,6 @@ function Viewer({
         )}
         {panel === "revisions" && <RevisionsPanel image={image} />}
         {panel === "access" && <AccessPanel image={image} />}
-
-        {images.length > 1 && (
-          <div className="flex justify-between">
-            <Button
-              variant="secondary"
-              disabled={index === 0}
-              onClick={() => go(-1)}
-            >
-              <span className="flex items-center gap-1">
-                <ChevronLeft size={16} /> Más reciente
-              </span>
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={index === images.length - 1}
-              onClick={() => go(1)}
-            >
-              <span className="flex items-center gap-1">
-                Más antigua <ChevronRight size={16} />
-              </span>
-            </Button>
-          </div>
-        )}
       </div>
     </Modal>
   );
@@ -556,11 +578,11 @@ export default function ImageGallery({
       {isLoading ? (
         <LoadingSpinner />
       ) : shown.length === 0 ? (
-        <p className="text-sm text-gray-500">
+        <EmptyState icon={ImageIcon}>
           {images.length === 0
             ? "Aún no hay fotografías de este paciente."
             : "No hay fotografías vigentes."}
-        </p>
+        </EmptyState>
       ) : (
         <>
           <ul

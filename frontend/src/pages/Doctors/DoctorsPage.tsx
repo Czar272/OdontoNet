@@ -3,12 +3,23 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock, Pencil } from "lucide-react";
 
 import Button from "../../components/basic/Button";
-import Input from "../../components/basic/Input";
 import LoadingSpinner from "../../components/basic/LoadingSpinner";
 import Modal from "../../components/basic/Modal";
 import PageHeader from "../../components/basic/PageHeader";
 import Select from "../../components/basic/Select";
-import Table from "../../components/basic/Table";
+import Avatar from "../../components/basic/Avatar";
+import SearchInput from "../../components/basic/SearchInput";
+import StatusBadge from "../../components/basic/StatusBadge";
+import TableCard from "../../components/basic/TableCard";
+import {
+  iconButtonClass,
+  rowClass,
+  tdClass,
+  thClass,
+  theadClass,
+} from "../../components/basic/tableClasses";
+import { useDoctorColors } from "../../hooks/useDoctorColors";
+import { initialsOf } from "../../utils/initials";
 import DoctorProfileForm from "../../components/doctors/DoctorProfileForm";
 import DoctorScheduleEditor from "../../components/doctors/DoctorScheduleEditor";
 import { useAuth } from "../../context/AuthContext";
@@ -36,6 +47,9 @@ const DoctorsPage: React.FC = () => {
     queryKey: ["doctors"],
     queryFn: () => getDoctors(),
   });
+
+  // Mismo color por doctor que en la agenda (ODON-257).
+  const doctorColors = useDoctorColors();
 
   const canManage = usePermission("doctors:manage");
   const canManageSchedules = usePermission("availability:manage");
@@ -136,43 +150,45 @@ const DoctorsPage: React.FC = () => {
         )}
       </Modal>
 
-      <div className="flex gap-4 mb-6">
-        <div className="flex-1">
-          <Input
-            aria-label="Buscar doctores"
-            placeholder="Buscar por nombre o especialidad..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      <TableCard
+        toolbar={
+          <>
+            <div className="min-w-[16rem] flex-1">
+              <SearchInput
+                aria-label="Buscar doctores"
+                placeholder="Buscar por nombre o especialidad..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
 
-        <Select
-          aria-label="Filtrar por estado"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-        >
-          <option value="active">Activos</option>
-          <option value="inactive">Inactivos</option>
-          <option value="">Todos</option>
-        </Select>
-      </div>
-
-      <Table>
-        <thead className="bg-gray-100">
+            <Select
+              aria-label="Filtrar por estado"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            >
+              <option value="active">Activos</option>
+              <option value="inactive">Inactivos</option>
+              <option value="">Todos</option>
+            </Select>
+          </>
+        }
+      >
+        <thead className={theadClass}>
           <tr>
-            <th className="text-left p-4">Nombre</th>
+            <th className={thClass}>Nombre</th>
 
-            <th className="text-left p-4">Especialidad</th>
+            <th className={thClass}>Especialidad</th>
 
-            <th className="text-left p-4">Colegiado</th>
+            <th className={thClass}>Colegiado</th>
 
-            <th className="text-left p-4">Teléfono</th>
+            <th className={thClass}>Teléfono</th>
 
-            <th className="text-left p-4">Correo</th>
+            <th className={thClass}>Correo</th>
 
-            <th className="text-left p-4">Estado</th>
+            <th className={thClass}>Estado</th>
 
-            <th className="p-4">
+            <th className={thClass}>
               <span className="sr-only">Acciones</span>
             </th>
           </tr>
@@ -180,30 +196,33 @@ const DoctorsPage: React.FC = () => {
 
         <tbody>
           {filteredDoctors.map((doctor) => (
-            <tr key={doctor.id} className="border-t">
-              <td className="p-4">{doctor.user.name}</td>
-
-              <td className="p-4">{doctor.specialization || "General"}</td>
-
-              <td className="p-4">{doctor.license_number || "—"}</td>
-
-              <td className="p-4">{doctor.phone || "—"}</td>
-
-              <td className="p-4">{doctor.user.email}</td>
-
-              <td className="p-4">
-                <span
-                  className={
-                    doctor.user.is_active
-                      ? "px-2 py-1 rounded-lg text-xs bg-green-100 text-green-800"
-                      : "px-2 py-1 rounded-lg text-xs bg-gray-200 text-gray-600"
-                  }
-                >
-                  {doctor.user.is_active ? "Activo" : "Inactivo"}
-                </span>
+            <tr key={doctor.id} className={rowClass}>
+              <td className={tdClass}>
+                <div className="flex items-center gap-3">
+                  <Avatar
+                    initials={initialsOf(doctor.user.name)}
+                    color={doctorColors.get(doctor.id)}
+                    shape="square"
+                  />
+                  <span className="whitespace-nowrap font-semibold text-ink">{doctor.user.name}</span>
+                </div>
               </td>
 
-              <td className="p-4 text-right whitespace-nowrap">
+              <td className={tdClass}>{doctor.specialization || "General"}</td>
+
+              <td className={`${tdClass} whitespace-nowrap tabular-nums`}>{doctor.license_number || "—"}</td>
+
+              <td className={`${tdClass} whitespace-nowrap tabular-nums`}>{doctor.phone || "—"}</td>
+
+              <td className={`${tdClass} whitespace-nowrap`}>{doctor.user.email}</td>
+
+              <td className={tdClass}>
+                <StatusBadge active={doctor.user.is_active}>
+                  {doctor.user.is_active ? "Activo" : "Inactivo"}
+                </StatusBadge>
+              </td>
+
+              <td className={`${tdClass} whitespace-nowrap text-right`}>
                 <button
                   type="button"
                   onClick={() => setScheduleFor(doctor)}
@@ -212,9 +231,9 @@ const DoctorsPage: React.FC = () => {
                   title={
                     canEditSchedule(doctor) ? "Editar horario" : "Ver horario"
                   }
-                  className="p-2 rounded-lg hover:bg-gray-100 transition"
+                  className={iconButtonClass}
                 >
-                  <Clock size={18} />
+                  <Clock size={16} />
                 </button>
                 {canManage && (
                   <button
@@ -222,9 +241,9 @@ const DoctorsPage: React.FC = () => {
                     onClick={() => setModal(doctor)}
                     aria-label={`Editar perfil de ${doctor.user.name}`}
                     title="Editar perfil"
-                    className="p-2 rounded-lg hover:bg-gray-100 transition"
+                    className={`ml-1.5 ${iconButtonClass}`}
                   >
-                    <Pencil size={18} />
+                    <Pencil size={16} />
                   </button>
                 )}
               </td>
@@ -232,8 +251,8 @@ const DoctorsPage: React.FC = () => {
           ))}
 
           {filteredDoctors.length === 0 && (
-            <tr className="border-t">
-              <td colSpan={7} className="p-6 text-center text-gray-500">
+            <tr className="border-t border-line-subtle">
+              <td colSpan={7} className="p-8 text-center text-ink-muted">
                 {isError
                   ? "No se pudieron cargar los doctores."
                   : "No hay doctores que coincidan con la búsqueda."}
@@ -241,7 +260,7 @@ const DoctorsPage: React.FC = () => {
             </tr>
           )}
         </tbody>
-      </Table>
+      </TableCard>
     </div>
   );
 };

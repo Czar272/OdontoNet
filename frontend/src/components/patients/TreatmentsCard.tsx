@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import clsx from "clsx";
 
 import Button from "../basic/Button";
+import EmptyState from "../basic/EmptyState";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import Input from "../basic/Input";
 import LoadingSpinner from "../basic/LoadingSpinner";
@@ -201,7 +203,7 @@ function TreatmentForm({
       </fieldset>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
@@ -281,7 +283,7 @@ function StatusDialog({
 
       {target === "completed" ? (
         visits.length === 0 ? (
-          <p role="alert" className="text-sm text-amber-800">
+          <p role="alert" className="text-sm text-warning">
             Registra primero la consulta en que se realizó el tratamiento.
           </p>
         ) : (
@@ -435,7 +437,7 @@ export default function TreatmentsCard({
   const closed = treatments?.filter((t) => isClosed(t.status)) ?? [];
 
   const renderItem = (treatment: Treatment) => (
-    <li key={treatment.id} className="rounded-xl border border-gray-200 p-4">
+    <li key={treatment.id} className="rounded-card border border-line-subtle p-4 transition-colors hover:border-line">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p
@@ -476,7 +478,7 @@ export default function TreatmentsCard({
             </p>
           )}
           {treatment.status === "cancelled" && treatment.status_reason && (
-            <p className="text-sm text-red-700">
+            <p className="text-sm text-danger">
               Motivo: {treatment.status_reason}
             </p>
           )}
@@ -530,9 +532,7 @@ export default function TreatmentsCard({
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 className="text-xl font-semibold flex items-center gap-2">
-          <ClipboardList size={20} /> Plan de tratamiento
-        </h2>
+        <SectionTitle icon={ClipboardList}>Plan de tratamiento</SectionTitle>
         {writable && (
           <Button onClick={() => setDialog({ kind: "form", treatment: null })}>
             <span className="flex items-center gap-2">
@@ -545,17 +545,17 @@ export default function TreatmentsCard({
       {isLoading ? (
         <LoadingSpinner />
       ) : !treatments || treatments.length === 0 ? (
-        <p className="text-gray-500 text-sm">
+        <EmptyState icon={ClipboardList}>
           Este paciente aún no tiene tratamientos registrados.
-        </p>
+        </EmptyState>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <section>
-            <h3 className="font-semibold text-gray-700 mb-3">
+            <h3 className="mb-3 text-sm font-semibold text-ink">
               Pendientes ({pending.length})
             </h3>
             {pending.length === 0 ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-ink-muted">
                 No hay tratamientos pendientes.
               </p>
             ) : (
@@ -569,7 +569,7 @@ export default function TreatmentsCard({
           </section>
           {closed.length > 0 && (
             <section>
-              <h3 className="font-semibold text-gray-700 mb-3">
+              <h3 className="mb-3 text-sm font-semibold text-ink">
                 Completados y cancelados ({closed.length})
               </h3>
               <ol

@@ -1,10 +1,15 @@
 import { useState } from "react";
+import clsx from "clsx";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { History, HeartPulse, Lock, Pencil } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../basic/Button";
+import AlertIcon from "../basic/AlertIcon";
+import { alertClass } from "../basic/alertClasses";
+import EmptyState from "../basic/EmptyState";
+import SectionTitle from "../basic/SectionTitle";
 import Card from "../basic/Card";
 import Input from "../basic/Input";
 import LoadingSpinner from "../basic/LoadingSpinner";
@@ -188,9 +193,7 @@ export default function MedicalHistoryCard({
       <form onSubmit={handleSubmit} aria-label="Historia médica y odontológica">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-xl font-semibold flex items-center gap-2">
-              <HeartPulse size={20} /> Historia médica y odontológica
-            </h2>
+            <SectionTitle icon={HeartPulse}>Historia médica y odontológica</SectionTitle>
             {displayed && !isEditing && (
               <p
                 className="text-sm text-gray-500 mt-1"
@@ -239,9 +242,9 @@ export default function MedicalHistoryCard({
         {viewingOld && !isEditing && (
           <div
             role="status"
-            className="mb-6 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900"
+            className={`mb-6 flex items-start gap-2.5 p-3.5 ${alertClass("info")}`}
           >
-            <History size={20} aria-hidden="true" />
+            <AlertIcon tone="info" icon={History} />
             <p>
               Estás viendo una versión anterior. La vigente es la versión{" "}
               {current?.version}.
@@ -250,16 +253,16 @@ export default function MedicalHistoryCard({
         )}
 
         {!hasHistory && !isEditing ? (
-          <p className="text-gray-500 text-sm">
+          <EmptyState icon={HeartPulse}>
             Este paciente aún no tiene historia médica registrada.
-          </p>
+          </EmptyState>
         ) : (
           <fieldset
             disabled={!isEditing || mutation.isPending}
-            className="flex flex-col gap-8"
+            className="flex flex-col gap-5"
           >
-            <section className="flex flex-col gap-4">
-              <h3 className="font-semibold text-gray-700">
+            <section className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-sunken/60 p-4">
+              <h3 className="font-semibold text-ink">
                 Antecedentes médicos
               </h3>
 
@@ -305,6 +308,12 @@ export default function MedicalHistoryCard({
                   label="Alergias"
                   maxLength={2000}
                   {...text("allergies")}
+                  // En lectura, las alergias registradas se resaltan (solo color).
+                  className={clsx(
+                    !isEditing &&
+                      shownForm.allergies.trim() &&
+                      "disabled:!border-danger-border disabled:!bg-danger-soft disabled:!text-danger",
+                  )}
                 />
                 <Textarea
                   label="Medicamentos actuales"
@@ -314,8 +323,8 @@ export default function MedicalHistoryCard({
               </div>
             </section>
 
-            <section className="flex flex-col gap-4">
-              <h3 className="font-semibold text-gray-700">Hábitos</h3>
+            <section className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-sunken/60 p-4">
+              <h3 className="font-semibold text-ink">Hábitos</h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Select label="Tabaquismo" {...text("smoking_status")}>
@@ -349,8 +358,8 @@ export default function MedicalHistoryCard({
               </div>
             </section>
 
-            <section className="flex flex-col gap-4">
-              <h3 className="font-semibold text-gray-700">
+            <section className="flex flex-col gap-4 rounded-card border border-line-subtle bg-surface-sunken/60 p-4">
+              <h3 className="font-semibold text-ink">
                 Antecedentes odontológicos
               </h3>
 

@@ -64,12 +64,12 @@ export default function LoginPage() {
           required
         />
 
-        <label className="flex items-center gap-2 text-sm text-gray-700 select-none">
+        <label className="flex select-none items-center gap-2 text-sm text-ink-body">
           <input
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 accent-gray-900"
+            className="h-4 w-4 rounded border-line-strong accent-primary"
           />
           Recuérdame
         </label>
@@ -81,7 +81,7 @@ export default function LoginPage() {
 
       <Link
         to="/forgot-password"
-        className="text-sm text-center text-gray-600 hover:text-gray-900 underline"
+        className="text-center text-sm font-semibold text-primary underline hover:text-primary-hover"
       >
         ¿Olvidaste tu contraseña?
       </Link>
